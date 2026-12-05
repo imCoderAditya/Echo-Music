@@ -1,5 +1,5 @@
 {
-  "name": "Metrolist Server",
-  "region": "Poland",
-  "serverUrl": "wss://metroserverx.meowery.eu/ws"
+  "name": "IT Music Sync",
+  "region": "VPS",
+  "serverUrl": "ws://api.truehdhub.com/ws"
 }

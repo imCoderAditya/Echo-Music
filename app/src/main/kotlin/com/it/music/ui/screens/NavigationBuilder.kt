@@ -27,7 +27,6 @@ import com.music.innertube.pages.PodcastPage
 import echo.music.iad1tya.constants.DarkModeKey
 import echo.music.iad1tya.constants.PureBlackKey
 import com.it.music.echomusic.changelog.ChangelogScreen
-import com.it.music.echomusic.commitscreen.CommitScreen
 import com.it.music.echomusic.updater.UpdateScreen
 import com.it.music.ui.screens.ambient.AmbientModeScreen
 import com.it.music.ui.screens.artist.ArtistAlbumsScreen
@@ -630,7 +629,6 @@ fun NavGraphBuilder.navigationBuilder(
 
   composable("recognition_history") { RecognitionHistoryScreen(navController) }
   composable("settings/changelog") { ChangelogScreen(navController, scrollBehavior) }
-  composable("settings/commits") { CommitScreen(navController, scrollBehavior) }
   composable("generate") { GenerateScreen(navController) }
 
   composable("settings/navidrome_login") {

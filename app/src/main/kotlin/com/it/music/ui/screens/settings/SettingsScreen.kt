@@ -133,7 +133,7 @@ fun SettingsScreen(
     )
 
     val itemsList = buildList {
-      if (
+      /* if (
         accountText.lowercase().contains(searchLower) ||
           accountDesc.lowercase().contains(searchLower)
       ) {
@@ -146,18 +146,19 @@ fun SettingsScreen(
             onClick = { navController.navigate("settings/account") },
           ),
         )
-      }
+      } */
 
       if (
-        "echo connect".contains(searchLower) ||
+        "it connect".contains(searchLower) ||
+          "echo connect".contains(searchLower) ||
           "sync".contains(searchLower) ||
           "desktop".contains(searchLower)
       ) {
         add(
           Material3SettingsItem(
-            isHighlighted = (highlightKey == "Echo Connect"),
+            isHighlighted = (highlightKey == "IT Connect" || highlightKey == "Echo Connect"),
             icon = painterResource(R.drawable.ic_echo_connect),
-            title = { Text("Echo Connect") },
+            title = { Text("IT Connect") },
             description = { Text("Pair with Desktop, sync account, playlists & playback") },
             onClick = { navController.navigate("settings/echo_connect") },
           ),
@@ -202,14 +203,15 @@ fun SettingsScreen(
       }
 
       if (
-        "echo wrapped".contains(searchLower) ||
+        "it wrapped".contains(searchLower) ||
+          "echo wrapped".contains(searchLower) ||
           "wrapped".contains(searchLower) ||
           "replay".contains(searchLower)
       ) {
         add(
           Material3SettingsItem(
             icon = painterResource(com.it.music.R.drawable.ic_echo_wrapped),
-            title = { Text("Echo Wrapped") },
+            title = { Text("IT Wrapped") },
             description = { Text("Your year in sound & personal music recap") },
             onClick = { navController.navigate("wrapped") },
           ),

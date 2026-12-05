@@ -20,7 +20,7 @@ class JellyfinApiService @Inject constructor() {
     private const val CLIENT_NAME = "IT Music"
     private const val CLIENT_VERSION = "1.0"
     private const val DEVICE_NAME = "Android"
-    private const val DEVICE_ID = "EchoMusic-Android"
+    private const val DEVICE_ID = "ITMusic-Android"
   }
 
   private val okHttpClient: OkHttpClient =

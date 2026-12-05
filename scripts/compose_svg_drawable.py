@@ -422,6 +422,7 @@ def try_import_smoothing():
         from shapely import affinity
         from shapely.geometry import LineString, MultiPolygon, Polygon
         from shapely.ops import unary_union
+        # pyrefly: ignore[missing-import]
         from svgpathtools import parse_path
     except Exception:
         return None

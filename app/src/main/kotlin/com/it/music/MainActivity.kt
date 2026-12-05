@@ -514,12 +514,36 @@ class MainActivity : ComponentActivity() {
     }
 
     setContent {
-      echomusicApp(
-        playerConnection = playerConnection,
-        database = database,
-        downloadUtil = downloadUtil,
-        syncUtils = syncUtils,
-      )
+      val context = LocalContext.current
+      var showSplash by remember { mutableStateOf(true) }
+      var onboardingCompleted by remember {
+        mutableStateOf(com.it.music.ui.screens.isOnboardingCompleted(context))
+      }
+
+      Box(modifier = Modifier.fillMaxSize()) {
+        echomusicApp(
+          playerConnection = playerConnection,
+          database = database,
+          downloadUtil = downloadUtil,
+          syncUtils = syncUtils,
+          forceDarkSystemBars = showSplash || !onboardingCompleted,
+        )
+
+        androidx.compose.animation.AnimatedVisibility(
+          visible = !showSplash && !onboardingCompleted,
+          enter = androidx.compose.animation.fadeIn(),
+          exit = androidx.compose.animation.fadeOut(),
+        ) {
+          com.it.music.ui.screens.OnboardingScreen(
+            onComplete = { onboardingCompleted = true },
+          )
+        }
+
+        com.it.music.ui.screens.AnimatedSplashOverlay(
+          visible = showSplash,
+          onSplashFinished = { showSplash = false },
+        )
+      }
     }
   }
 
@@ -531,6 +555,7 @@ class MainActivity : ComponentActivity() {
     database: MusicDatabase,
     downloadUtil: DownloadUtil,
     syncUtils: SyncUtils,
+    forceDarkSystemBars: Boolean = false,
   ) {
     val enableAlbumArtThemeRecoloring by
       rememberPreference(AlbumArtThemeRecoloringKey, defaultValue = false)
@@ -712,7 +737,11 @@ class MainActivity : ComponentActivity() {
         if (darkTheme == DarkMode.AUTO) isSystemInDarkTheme else darkTheme == DarkMode.ON
       }
 
-    LaunchedEffect(useDarkTheme) { setSystemBarAppearance(useDarkTheme) }
+    val effectiveDarkSystemBars = forceDarkSystemBars || useDarkTheme
+    val currentView = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.SideEffect {
+      setSystemBarAppearance(effectiveDarkSystemBars, currentView)
+    }
 
     val pureBlackEnabled by rememberPreference(PureBlackKey, defaultValue = false)
     val pureBlack = remember(pureBlackEnabled, useDarkTheme) { pureBlackEnabled && useDarkTheme }
@@ -1341,6 +1370,25 @@ class MainActivity : ComponentActivity() {
           LocalListenTogetherManager provides listenTogetherManager,
           LocalExpandPlayer provides expandPlayer,
         ) {
+          val drawerState =
+            androidx.compose.material3.rememberDrawerState(
+              initialValue = androidx.compose.material3.DrawerValue.Closed,
+            )
+          val drawerScope = rememberCoroutineScope()
+
+          androidx.compose.material3.ModalNavigationDrawer(
+            drawerState = drawerState,
+            gesturesEnabled = shouldShowTopBar,
+            drawerContent = {
+              com.it.music.ui.component.HeaderOptionDrawerContent(
+                currentRoute = navBackStackEntry?.destination?.route,
+                onNavigate = { route ->
+                  drawerScope.launch { drawerState.close() }
+                  navController.navigate(route)
+                },
+              )
+            },
+          ) {
           Scaffold(
             snackbarHost = { SnackbarHost(snackbarHostState) },
             topBar = {
@@ -1351,39 +1399,62 @@ class MainActivity : ComponentActivity() {
               ) {
                 Row {
                   TopAppBar(
+                    navigationIcon = {
+                      IconButton(
+                        onClick = { drawerScope.launch { drawerState.open() } },
+                      ) {
+                        Surface(
+                          shape = RoundedCornerShape(12.dp),
+                          color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                          modifier = Modifier.size(38.dp),
+                        ) {
+                          Box(contentAlignment = Alignment.Center) {
+                            Column(
+                              verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(3.5.dp),
+                              horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                              repeat(3) { idx ->
+                                Box(
+                                  modifier =
+                                    Modifier.size(width = if (idx == 1) 14.dp else 18.dp, height = 2.dp)
+                                      .clip(RoundedCornerShape(1.dp))
+                                      .background(MaterialTheme.colorScheme.onSurface),
+                                )
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
                     title = {
                       Text(
                         text = currentTitle,
                         style =
                           MaterialTheme.typography.titleLarge.copy(
                             fontWeight = FontWeight.Bold,
-                            fontSize = 24.sp,
+                            fontSize = 22.sp,
                           ),
                       )
                     },
                     actions = {
-                      if (showHistoryButton) {
-                        IconButton(onClick = { navController.navigate("history") }) {
-                          Icon(
-                            painter = painterResource(R.drawable.music_history),
-                            contentDescription = stringResource(R.string.history),
-                          )
-                        }
-                      }
-                      IconButton(onClick = { navController.navigate("stats") }) {
-                        Icon(
-                          painter = painterResource(R.drawable.stats),
-                          contentDescription = stringResource(R.string.stats),
-                        )
-                      }
                       if (listenTogetherInTopBar) {
                         IconButton(
                           onClick = { navController.navigate("listen_together_from_topbar") },
                         ) {
-                          Icon(
-                            painter = painterResource(R.drawable.group_outlined),
-                            contentDescription = stringResource(R.string.together),
-                          )
+                          Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.75f),
+                            modifier = Modifier.size(36.dp),
+                          ) {
+                            Box(contentAlignment = Alignment.Center) {
+                              Icon(
+                                painter = painterResource(R.drawable.group_outlined),
+                                contentDescription = stringResource(R.string.together),
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.size(18.dp),
+                              )
+                            }
+                          }
                         }
                       }
                       IconButton(onClick = { showSettingDialoge = true }) {
@@ -1868,6 +1939,7 @@ class MainActivity : ComponentActivity() {
               }
             }
           }
+          }
 
           BottomSheetMenu(
             state = LocalMenuState.current,
@@ -1895,7 +1967,7 @@ class MainActivity : ComponentActivity() {
                     androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
                 ) {
                   Text(
-                    "Enter the 6-digit Echo Connect code shown on ${pairReq.peer.name} to bind devices and sync.",
+                    "Enter the 6-digit IT Connect code shown on ${pairReq.peer.name} to bind devices and sync.",
                   )
                   androidx.compose.material3.OutlinedTextField(
                     value = codeInput,
@@ -2187,10 +2259,14 @@ class MainActivity : ComponentActivity() {
   }
 
   @SuppressLint("ObsoleteSdkInt")
-  private fun setSystemBarAppearance(isDark: Boolean) {
-    WindowCompat.getInsetsController(window, window.decorView.rootView).apply {
+  private fun setSystemBarAppearance(isDark: Boolean, targetView: View = window.decorView) {
+    WindowCompat.getInsetsController(window, targetView).apply {
       isAppearanceLightStatusBars = !isDark
       isAppearanceLightNavigationBars = !isDark
+    }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+      window.isStatusBarContrastEnforced = false
+      window.isNavigationBarContrastEnforced = false
     }
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
       window.statusBarColor =

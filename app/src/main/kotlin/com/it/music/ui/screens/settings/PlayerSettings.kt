@@ -1330,7 +1330,7 @@ fun PlayerSettings(
           ),
           Material3SettingsItem(
             icon = painterResource(R.drawable.cast_tv),
-            title = { Text("Echo Connect (LAN Sync)") },
+            title = { Text("IT Connect (LAN Sync)") },
             description = {
               Text(
                 "Discover IT Music Desktop on your Wi-Fi for playback handoff, remote control, and podcast sync",

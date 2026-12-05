@@ -33,8 +33,8 @@ android {
     applicationId = "com.it.music"
     minSdk = 26
     targetSdk = 36
-    versionCode = 171
-    versionName = "1.4.10"
+    versionCode = 1
+    versionName = "1.0.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     vectorDrawables.useSupportLibrary = true

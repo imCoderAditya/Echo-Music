@@ -2448,7 +2448,7 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
           "settings/appearance/app_icon",
         ),
         SearchableSetting(
-          "Echo Cat Icon",
+          "IT Cat Icon",
           "Playful cat launcher icon by Alarp_Svc",
           "Appearance",
           "settings/appearance/app_icon",
@@ -2633,7 +2633,7 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
           "settings/listening_summary",
         ),
         SearchableSetting(
-          "Echo Wrapped",
+          "IT Wrapped",
           "View your personalized music journey and listening story",
           "Listening Summary",
           "wrapped",
@@ -2649,12 +2649,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
           "View latest app updates and release notes",
           "About",
           "settings/changelog",
-        ),
-        SearchableSetting(
-          "Commits",
-          "View recent git commit history and changes",
-          "About",
-          "settings/commits",
         ),
         SearchableSetting(
           "Create from Taste",

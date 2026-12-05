@@ -116,7 +116,7 @@ internal fun WrappedShareEditor(
     scope.launch {
       try {
         val bitmap = layer.exportBitmap()
-        val name = "Echo_Wrapped_${data.yearLabel}_${System.currentTimeMillis()}"
+        val name = "IT_Wrapped_${data.yearLabel}_${System.currentTimeMillis()}"
         when (action) {
           ShareAction.STORY -> {
             val opened =
