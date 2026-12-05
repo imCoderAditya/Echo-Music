@@ -184,3 +184,16 @@
 -keepclasseswithmembers class com.it.music.listentogether.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
+
+## Reverse-Engineering & Release Hardening
+-repackageclasses 'o'
+-allowaccessmodification
+-renamesourcefileattribute SourceFile
+
+# Strip verbose/debug logs in release builds
+-assumenosideeffects class android.util.Log {
+    public static boolean isLoggable(java.lang.String, int);
+    public static int v(...);
+    public static int i(...);
+    public static int d(...);
+}
