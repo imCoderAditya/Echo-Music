@@ -71,7 +71,7 @@ fun HeaderOptionDrawerContent(
       ),
       DrawerOption(
         route = "wrapped",
-        label = "IT Wrapped",
+        label = "XT Wrapped",
         iconRes = R.drawable.ic_echo_wrapped,
       ),
     )
@@ -132,14 +132,14 @@ fun HeaderOptionDrawerContent(
           ) {
             Image(
               painter = painterResource(R.drawable.ic_launcher_nobg),
-              contentDescription = "IT Music",
+              contentDescription = "XT Music",
               colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
               modifier = Modifier.size(34.dp),
             )
           }
           Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-              text = "IT Music",
+              text = "XT Music",
               style = MaterialTheme.typography.titleLarge,
               fontWeight = FontWeight.Bold,
               color = MaterialTheme.colorScheme.onPrimaryContainer,

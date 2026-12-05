@@ -44,7 +44,7 @@ class ListenTogetherServersTest {
   fun parseServerUsesDefaultsWhenFieldsAreMissingNullOrBlank() {
     val missingFields = ListenTogetherServers.parseServer("{}")
     assertNotNull(missingFields)
-    assertEquals("IT Music Sync", missingFields?.name)
+    assertEquals("XT Music Sync", missingFields?.name)
     assertEquals("ws://api.truehdhub.com/ws", missingFields?.url)
     assertEquals("VPS", missingFields?.location)
 
@@ -53,7 +53,7 @@ class ListenTogetherServersTest {
         """{"name": null, "serverUrl": "   ", "region": ""}""",
       )
     assertNotNull(nullAndBlankFields)
-    assertEquals("IT Music Sync", nullAndBlankFields?.name)
+    assertEquals("XT Music Sync", nullAndBlankFields?.name)
     assertEquals("ws://api.truehdhub.com/ws", nullAndBlankFields?.url)
     assertEquals("VPS", nullAndBlankFields?.location)
   }

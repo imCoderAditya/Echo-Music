@@ -17,10 +17,10 @@ class JellyfinApiService @Inject constructor() {
 
   companion object {
     private const val TAG = "JellyfinApi"
-    private const val CLIENT_NAME = "IT Music"
+    private const val CLIENT_NAME = "XT Music"
     private const val CLIENT_VERSION = "1.0"
     private const val DEVICE_NAME = "Android"
-    private const val DEVICE_ID = "ITMusic-Android"
+    private const val DEVICE_ID = "XTMusic-Android"
   }
 
   private val okHttpClient: OkHttpClient =

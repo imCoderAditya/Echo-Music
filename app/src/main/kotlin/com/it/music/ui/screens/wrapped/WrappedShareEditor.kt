@@ -116,7 +116,7 @@ internal fun WrappedShareEditor(
     scope.launch {
       try {
         val bitmap = layer.exportBitmap()
-        val name = "IT_Wrapped_${data.yearLabel}_${System.currentTimeMillis()}"
+        val name = "XT_Wrapped_${data.yearLabel}_${System.currentTimeMillis()}"
         when (action) {
           ShareAction.STORY -> {
             val opened =
@@ -253,7 +253,7 @@ internal fun WrappedShareEditor(
             )
             Spacer(Modifier.width(8.dp))
             Text(
-              "Saved to Pictures / IT Music",
+              "Saved to Pictures / XT Music",
               style = bodyStyle(13.sp, 700),
               color = Color(0xFF111111),
             )

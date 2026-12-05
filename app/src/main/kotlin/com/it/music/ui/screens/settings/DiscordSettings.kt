@@ -273,7 +273,7 @@ fun DiscordSettings(
   val (button2Label) =
     rememberPreference(
       key = DiscordActivityButton2LabelKey,
-      defaultValue = "Go to IT Music",
+      defaultValue = "Go to XT Music",
     )
   val (button2Enabled) =
     rememberPreference(
@@ -1284,7 +1284,7 @@ fun RichPresence(
   button1Enabled: Boolean = true,
   button1UrlSource: String = "songurl",
   button1CustomUrl: String = "",
-  button2Label: String = "Go to IT Music",
+  button2Label: String = "Go to XT Music",
   button2Enabled: Boolean = true,
   button2UrlSource: String = "custom",
   button2CustomUrl: String = "",

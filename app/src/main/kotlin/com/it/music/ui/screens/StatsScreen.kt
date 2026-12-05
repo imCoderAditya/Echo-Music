@@ -432,7 +432,7 @@ fun StatsScreen(
         IconButton(onClick = { navController.navigate("wrapped") }) {
           Icon(
             painter = painterResource(R.drawable.star),
-            contentDescription = "IT Wrapped",
+            contentDescription = "XT Wrapped",
           )
         }
         IconButton(onClick = { showHistorySheet = true }) {

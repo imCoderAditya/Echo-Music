@@ -84,7 +84,7 @@ fun EchoConnectSettingsScreen(
 
   Column(modifier = Modifier.fillMaxSize()) {
     TopAppBar(
-      title = { Text("IT Connect") },
+      title = { Text("XT Connect") },
       navigationIcon = {
         IconButton(
           onClick = navController::navigateUp,
@@ -134,7 +134,7 @@ fun EchoConnectSettingsScreen(
           }
           Column(modifier = Modifier.weight(1f)) {
             Text(
-              text = "IT Connect",
+              text = "XT Connect",
               style = MaterialTheme.typography.titleMedium,
               fontWeight = FontWeight.SemiBold,
             )
@@ -322,7 +322,7 @@ fun EchoConnectSettingsScreen(
               Material3SettingsItem(
                 icon = painterResource(R.drawable.ic_echo_connect),
                 title = { Text("Searching Wi-Fi...") },
-                description = { Text("Open IT Music on your Desktop on the same Wi-Fi") },
+                description = { Text("Open XT Music on your Desktop on the same Wi-Fi") },
                 onClick = {},
               ),
             )

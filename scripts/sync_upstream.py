@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Smart upstream sync script for IT Music (com.it.music).
+"""Smart upstream sync script for XT Music (com.it.music).
 
 Fetches and merges or cherry-picks upstream Echo-Music changes while preserving
-IT Music branding, package structure (com/it/music), launcher icons, and
+XT Music branding, package structure (com/it/music), launcher icons, and
 WelcomeDialog removal.
 """
 
@@ -207,7 +207,7 @@ def refactor_app_packages(
 
 
 def update_xml_branding() -> int:
-    """Replace Echo Music / echomusic in XML <string> values with IT Music."""
+    """Replace Echo Music / echomusic in XML <string> values with XT Music."""
     res_root = APP_SRC / "main" / "res"
     str_tag_re = re.compile(r'(<string\s+name="[^"]+"[^>]*>)(.*?)(</string>)', re.S)
     name_re = re.compile(r"(?<!://)(?<!\.)\b(?:Echo\s*Music|echomusic|EchoMusic)\b", re.I)
@@ -223,11 +223,11 @@ def update_xml_branding() -> int:
             if any(tok in val for tok in ("http://", "https://", ".app", ".com", "@")):
                 parts = re.split(r"(https?://\S+|\S+\.(?:app|com|org)\S*)", val)
                 new_val = "".join(
-                    part if idx % 2 == 1 else name_re.sub("IT Music", part)
+                    part if idx % 2 == 1 else name_re.sub("XT Music", part)
                     for idx, part in enumerate(parts)
                 )
             else:
-                new_val = name_re.sub("IT Music", val)
+                new_val = name_re.sub("XT Music", val)
             return prefix + new_val + suffix
 
         new_text = str_tag_re.sub(repl_tag, text)
@@ -252,7 +252,7 @@ def _replace_pairs(path: pathlib.Path, pairs: list[tuple[str, str]]) -> bool:
 
 
 def apply_itmusic_overrides() -> int:
-    """Re-apply IT Music UI branding, server URLs, and hidden/removed sections after upstream sync."""
+    """Re-apply XT Music UI branding, server URLs, and hidden/removed sections after upstream sync."""
     kt_root = APP_SRC / "main" / "kotlin" / "com" / "it" / "music"
     changed = 0
 
@@ -342,31 +342,31 @@ def apply_itmusic_overrides() -> int:
     if _replace_pairs(
         APP_SRC / "main" / "res" / "values" / "strings.xml",
         [
-            (">Echo Extractor<", ">IT Extractor<"),
-            ("Manage Echo Extractor settings", "Manage IT Extractor settings"),
-            (">Echo Brain (Beta)<", ">IT Brain (Beta)<"),
-            (">Enable Echo Brain<", ">Enable IT Brain<"),
+            (">Echo Extractor<", ">XT Extractor<"),
+            ("Manage Echo Extractor settings", "Manage XT Extractor settings"),
+            (">Echo Brain (Beta)<", ">XT Brain (Beta)<"),
+            (">Enable Echo Brain<", ">Enable XT Brain<"),
         ],
     ):
         changed += 1
 
     kt_brand_pairs = [
-        ('"Echo Connect"', '"IT Connect"'),
-        ('"Echo Connect (LAN Sync)"', '"IT Connect (LAN Sync)"'),
-        ('"Echo Wrapped"', '"IT Wrapped"'),
-        ('"Share Echo Wrapped"', '"Share IT Wrapped"'),
-        ('"Echo_Wrapped_', '"IT_Wrapped_'),
-        ("unlock your Echo Wrapped.", "unlock your IT Wrapped."),
-        ('"Echo Cat Icon"', '"IT Cat Icon"'),
-        ('"Echo Find (Shazam)"', '"IT Find (Shazam)"'),
-        ('"Echo Tuning"', '"IT Tuning"'),
-        ('"Echo Brain Recommendation"', '"IT Brain Recommendation"'),
-        ("added by Echo Brain ", "added by IT Brain "),
-        ('"Echo Desktop"', '"IT Desktop"'),
-        ("6-digit Echo Connect code", "6-digit IT Connect code"),
-        ('"Echo Music"', '"IT Music"'),
-        ('"EchoMusic/', '"ITMusic/'),
-        ('"EchoMusic-Android"', '"ITMusic-Android"'),
+        ('"Echo Connect"', '"XT Connect"'),
+        ('"Echo Connect (LAN Sync)"', '"XT Connect (LAN Sync)"'),
+        ('"Echo Wrapped"', '"XT Wrapped"'),
+        ('"Share Echo Wrapped"', '"Share XT Wrapped"'),
+        ('"Echo_Wrapped_', '"XT_Wrapped_'),
+        ("unlock your Echo Wrapped.", "unlock your XT Wrapped."),
+        ('"Echo Cat Icon"', '"XT Cat Icon"'),
+        ('"Echo Find (Shazam)"', '"XT Find (Shazam)"'),
+        ('"Echo Tuning"', '"XT Tuning"'),
+        ('"Echo Brain Recommendation"', '"XT Brain Recommendation"'),
+        ("added by Echo Brain ", "added by XT Brain "),
+        ('"Echo Desktop"', '"XT Desktop"'),
+        ("6-digit Echo Connect code", "6-digit XT Connect code"),
+        ('"Echo Music"', '"XT Music"'),
+        ('"EchoMusic/', '"XTMusic/'),
+        ('"EchoMusic-Android"', '"XTMusic-Android"'),
         ("support@echomusic.app", ""),
     ]
     for kt_file in kt_root.rglob("*.kt"):
@@ -404,7 +404,7 @@ def apply_itmusic_overrides() -> int:
 
 
 def resolve_protected_conflicts() -> list[str]:
-    """Keep IT Music customizations on protected files and return remaining conflicts."""
+    """Keep XT Music customizations on protected files and return remaining conflicts."""
     status = run_git(["diff", "--name-only", "--diff-filter=U"], check=False)
     unmerged = [line.strip() for line in status.stdout.splitlines() if line.strip()]
     remaining: list[str] = []
@@ -427,7 +427,7 @@ def resolve_protected_conflicts() -> list[str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Sync upstream Echo-Music commits/branches into IT Music (com.it.music)."
+        description="Sync upstream Echo-Music commits/branches into XT Music (com.it.music)."
     )
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--cherry-pick", metavar="COMMIT", help="Upstream commit hash to cherry-pick")
@@ -462,11 +462,11 @@ def main() -> int:
     applied_overrides = apply_itmusic_overrides()
     remaining_conflicts = resolve_protected_conflicts()
 
-    print("\n--- IT Music Sync Summary ---")
+    print("\n--- XT Music Sync Summary ---")
     print(f"Moved new source files to com/it/music: {moved}")
     print(f"Updated package/import references:      {updated_pkgs} files")
     print(f"Updated XML branding strings:           {updated_xml} files")
-    print(f"Applied IT Music overrides:             {applied_overrides} items")
+    print(f"Applied XT Music overrides:             {applied_overrides} items")
 
     if remaining_conflicts:
         print("\nManual conflicts remaining (resolve, then commit):")

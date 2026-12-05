@@ -30,17 +30,17 @@ object ListenTogetherServers {
   internal const val SERVER_JSON_URL =
     "http://api.truehdhub.com/server.json"
 
-  private const val DEFAULT_REMOTE_NAME = "IT Music Sync"
+  private const val DEFAULT_REMOTE_NAME = "XT Music Sync"
   private const val DEFAULT_REMOTE_URL = "ws://api.truehdhub.com/ws"
   private const val DEFAULT_REMOTE_REGION = "VPS"
 
   internal val FALLBACK_SERVERS =
     listOf(
       ListenTogetherServer(
-        name = "IT Music Sync",
+        name = "XT Music Sync",
         url = "ws://api.truehdhub.com/ws",
         location = "VPS",
-        operator = "IT Music",
+        operator = "XT Music",
       ),
       ListenTogetherServer(
         name = "Metrolist Server",

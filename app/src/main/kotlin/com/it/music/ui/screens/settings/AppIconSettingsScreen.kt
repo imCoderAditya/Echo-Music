@@ -109,8 +109,8 @@ fun AppIconSettingsScreen(
       listOf(
         AppIconOption(
           AppIconType.DEFAULT,
-          "IT Music",
-          "Default IT Music launcher icon",
+          "XT Music",
+          "Default XT Music launcher icon",
           R.mipmap.ic_launcher,
         ),
       )

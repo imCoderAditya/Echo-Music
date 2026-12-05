@@ -1960,13 +1960,13 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
     ),
 
     // About Screen - Social & Support Links
-    SearchableSetting("Website", "Visit the IT Music website", "About", "settings/about"),
-    SearchableSetting("Instagram", "Follow IT Music on Instagram", "About", "settings/about"),
-    SearchableSetting("X (Twitter)", "Follow IT Music on X", "About", "settings/about"),
+    SearchableSetting("Website", "Visit the XT Music website", "About", "settings/about"),
+    SearchableSetting("Instagram", "Follow XT Music on Instagram", "About", "settings/about"),
+    SearchableSetting("X (Twitter)", "Follow XT Music on X", "About", "settings/about"),
     SearchableSetting("Buy Me a Coffee", "Support the developer", "About", "settings/about"),
     SearchableSetting("Patreon", "Support the developer on Patreon", "About", "settings/about"),
     SearchableSetting("UPI", "Support the developer via UPI", "About", "settings/about"),
-    SearchableSetting("Discord", "Join the IT Music community", "About", "settings/about"),
+    SearchableSetting("Discord", "Join the XT Music community", "About", "settings/about"),
   ) +
     listOf(
         SearchableSetting(
@@ -2448,7 +2448,7 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
           "settings/appearance/app_icon",
         ),
         SearchableSetting(
-          "IT Cat Icon",
+          "XT Cat Icon",
           "Playful cat launcher icon by Alarp_Svc",
           "Appearance",
           "settings/appearance/app_icon",
@@ -2633,7 +2633,7 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
           "settings/listening_summary",
         ),
         SearchableSetting(
-          "IT Wrapped",
+          "XT Wrapped",
           "View your personalized music journey and listening story",
           "Listening Summary",
           "wrapped",

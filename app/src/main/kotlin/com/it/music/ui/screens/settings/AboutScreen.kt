@@ -91,12 +91,12 @@ fun AboutScreen(
 
       item {
         Material3SettingsGroup(
-          title = "About IT Music",
+          title = "About XT Music",
           items =
             listOf(
               Material3SettingsItem(
                 icon = painterResource(R.drawable.info),
-                title = { Text("IT Music") },
+                title = { Text("XT Music") },
                 description = {
                   Text(
                     "Fast, clean, ad-free music streaming with Listen Together real-time room sync, offline downloads, and seamless in-app updates.",
@@ -132,7 +132,7 @@ private fun AboutAppCard() {
     ) {
       Image(
         painter = painterResource(R.drawable.ic_launcher_nobg),
-        contentDescription = "IT Music",
+        contentDescription = "XT Music",
         colorFilter = ColorFilter.tint(if (isDark) Color.White else Color(0xFFEA3829)),
         modifier = Modifier.fillMaxSize(),
       )
@@ -141,7 +141,7 @@ private fun AboutAppCard() {
     Spacer(Modifier.height(4.dp))
 
     Text(
-      text = "IT Music",
+      text = "XT Music",
       style = MaterialTheme.typography.titleLarge,
       fontWeight = FontWeight.Bold,
       color = MaterialTheme.colorScheme.onSurface,

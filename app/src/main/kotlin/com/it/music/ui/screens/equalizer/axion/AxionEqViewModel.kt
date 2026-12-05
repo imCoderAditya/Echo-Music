@@ -150,7 +150,7 @@ constructor(
       val profile =
         SavedEQProfile(
           id = "echo_tuning",
-          name = "IT Tuning",
+          name = "XT Tuning",
           deviceModel = "Equalizer",
           bands = bands,
           preamp = 0.0,

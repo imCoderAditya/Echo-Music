@@ -1330,10 +1330,10 @@ fun PlayerSettings(
           ),
           Material3SettingsItem(
             icon = painterResource(R.drawable.cast_tv),
-            title = { Text("IT Connect (LAN Sync)") },
+            title = { Text("XT Connect (LAN Sync)") },
             description = {
               Text(
-                "Discover IT Music Desktop on your Wi-Fi for playback handoff, remote control, and podcast sync",
+                "Discover XT Music Desktop on your Wi-Fi for playback handoff, remote control, and podcast sync",
               )
             },
             trailingContent = {

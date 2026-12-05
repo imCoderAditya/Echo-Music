@@ -396,7 +396,7 @@
     <string name="enable_scrobbling">Activer le scrobbling</string>
     <string name="lastfm_now_playing">Envoyer la lecture en cours</string>
     <string name="last_fm_send_likes">Envoyer les j\'aime / retraits de j\'aime</string>
-    <string name="last_fm_send_likes_description">Marquer ou démarquer les titres comme favoris sur Last.fm lorsqu\'ils sont aimés ou non aimés dans IT Music</string>
+    <string name="last_fm_send_likes_description">Marquer ou démarquer les titres comme favoris sur Last.fm lorsqu\'ils sont aimés ou non aimés dans XT Music</string>
     <string name="logging_in">Connexion en cours…</string>
 
     <string name="scrobbling_configuration">Configuration du scrobbling</string>
@@ -484,19 +484,19 @@
     <string name="wrapped_total_artists_subtitle">artistes uniques</string>
     <string name="wrapped_total_songs_title">Vous avez écouté</string>
     <string name="wrapped_total_songs_subtitle">titres uniques</string>
-    <string name="wrapped_intro_title">IT Music</string>
+    <string name="wrapped_intro_title">XT Music</string>
     <string name="wrapped_intro_subtitle">il est temps de découvrir ce que vous avez écouté</string>
     <string name="wrapped_intro_button">c\'est parti !</string>
-    <string name="wrapped_end_thanks">Merci d\'avoir écouté avec IT Music !</string>
+    <string name="wrapped_end_thanks">Merci d\'avoir écouté avec XT Music !</string>
     <string name="wrapped_end_create_playlist">Créer votre playlist Rétrospective</string>
     <string name="wrapped_end_creating_playlist">Création en cours...</string>
     <string name="wrapped_end_playlist_saved">Playlist enregistrée</string>
-    <string name="wrapped_logo_content_description">Logo IT Music</string>
+    <string name="wrapped_logo_content_description">Logo XT Music</string>
     <string name="wrapped_year">2025</string>
     <string name="wrapped_ready_title">VOTRE RÉTROSPECTIVE EST PRÊTE !</string>
     <string name="wrapped_ready_subtitle">Il est temps de découvrir ce que vous avez aimé cette année.</string>
     <string name="wrapped_thank_you">Merci pour votre écoute</string>
-    <string name="wrapped_special_thanks">Remerciements particuliers à echodh pour la création d\'IT Music</string>
+    <string name="wrapped_special_thanks">Remerciements particuliers à echodh pour la création d\'XT Music</string>
     <string name="wrapped_close">Fermer la rétrospective</string>
     <string name="wrapped_playlist_title">Votre Rétrospective %s</string>
     <string name="wrapped_create_playlist">Créer la playlist</string>
@@ -572,9 +572,9 @@
     <string name="plays">lectures</string>
     <string name="casting_to">Diffusion vers %s</string>
     <string name="progress_percent">Progression %s%%</string>
-    <string name="listening_to_echomusic">Écoute sur IT Music</string>
+    <string name="listening_to_echomusic">Écoute sur XT Music</string>
     <string name="listen_on_youtube_music">Écouter sur YouTube Music</string>
-    <string name="visit_echomusic">Visiter IT Music</string>
+    <string name="visit_echomusic">Visiter XT Music</string>
     <string name="open">Ouvrir</string>
     <string name="failed_to_create_image">Échec de la création de l\'image : %s</string>
     <string name="copied_title">Titre copié</string>
@@ -591,13 +591,13 @@
     <!-- Widget strings -->
     <string name="album_art">Pochette d\'album</string>
     <string name="no_song_playing">Aucun titre en cours de lecture</string>
-    <string name="tap_to_open">Touchez pour ouvrir IT Music</string>
+    <string name="tap_to_open">Touchez pour ouvrir XT Music</string>
     <string name="previous">Précédent</string>
     <string name="play_pause">Lecture / Pause</string>
     <string name="next">Suivant</string>
     <string name="like">J\'aime</string>
     <string name="not_playing">Aucun titre en cours de lecture</string>
-    <string name="tap_to_play">Touchez pour ouvrir IT Music</string>
+    <string name="tap_to_play">Touchez pour ouvrir XT Music</string>
     <string name="widget_description">Widget de lecteur musical avec commandes de lecture</string>
     <string name="queue_widget_description">Lecteur musical avec aperçu de la file d\'attente</string>
     <string name="turntable_widget_description">Widget musical circulaire avec commandes de lecture et de j\'aime</string>
@@ -626,7 +626,7 @@
     <string name="playback_progress">Progression de la lecture</string>
     <string name="widget_playing_on">Lecture sur</string>
     <string name="widget_this_phone">Ce téléphone</string>
-    <string name="widget_echo_music">IT Music</string>
+    <string name="widget_echo_music">XT Music</string>
     <string name="widget_queue">File d\'attente</string>
     <string name="widget_cast">Diffuser</string>
     <string name="widget_options">Plus d\'options</string>
@@ -747,7 +747,7 @@
     <string name="ai_lyrics_translation">Hub IA</string>
     <string name="contribute_to_lossless">Contribuer à la musique sans perte</string>
     <string name="lossless_music_hub">Hub musique sans perte</string>
-    <string name="lossless_desc">Ajoutez de l\'audio sans perte .flac haute fidélité à l\'écosystème IT Music. Taille maximale du fichier : 99 Mo.</string>
+    <string name="lossless_desc">Ajoutez de l\'audio sans perte .flac haute fidélité à l\'écosystème XT Music. Taille maximale du fichier : 99 Mo.</string>
     <string name="login_with_github">Se connecter avec GitHub</string>
     <string name="lossless_audio_file">Fichier audio sans perte</string>
     <string name="choose_file">Choisir un fichier .flac (99 Mo maximum)</string>
@@ -810,7 +810,7 @@
     <string name="crash_share_logs">Partager les journaux</string>
     <string name="copy_logs">Copier les journaux</string>
     <string name="crash_share_title">Partager le rapport de plantage</string>
-    <string name="crash_report_subject">Rapport de plantage IT Music</string>
+    <string name="crash_report_subject">Rapport de plantage XT Music</string>
     <string name="crash_close">Fermer</string>
     <string name="crash_no_log">Aucun journal de plantage disponible</string>
 
@@ -862,7 +862,7 @@
     <string name="delete_from_history">Supprimer de l\'historique</string>
     <string name="re_listen">Réécouter</string>
     <string name="hold_to_recognize">Maintenez l\'icône de recherche pour reconnaître la musique</string>
-    <string name="play_on_app">Lire dans IT Music</string>
+    <string name="play_on_app">Lire dans XT Music</string>
     <string name="recognized_track">Titre reconnu</string>
 
     <!-- CSV Import Strings -->
@@ -901,9 +901,9 @@
     <string name="discord_rpc_preview">Aperçu Rich Presence</string>
     <string name="discord_presence">Présence</string>
     <string name="discord_connect_description">Connectez-vous avec Discord pour partager ce que vous écoutez</string>
-    <string name="discord_playing_echomusic">Joue sur IT Music</string>
-    <string name="discord_watching_echomusic">Regarde sur IT Music</string>
-    <string name="discord_competing_echomusic">En compétition sur IT Music</string>
+    <string name="discord_playing_echomusic">Joue sur XT Music</string>
+    <string name="discord_watching_echomusic">Regarde sur XT Music</string>
+    <string name="discord_competing_echomusic">En compétition sur XT Music</string>
     <string name="discord_activity_name">Nom de l\'activité</string>
     <string name="discord_activity_name_description">Nom personnalisé pour l\'activité (laisser vide pour la valeur par défaut)</string>
     <string name="discord_advanced_mode">Mode avancé</string>
@@ -963,7 +963,7 @@
 
     <string name="perm_required">Obligatoire</string>
     <string name="perm_permissions">Autorisations</string>
-    <string name="perm_intro_text">Ces autorisations sont nécessaires au bon fonctionnement d\'IT Music. Veuillez les accorder pour continuer.</string>
+    <string name="perm_intro_text">Ces autorisations sont nécessaires au bon fonctionnement d\'XT Music. Veuillez les accorder pour continuer.</string>
 
     <string name="perm_notif_title">Notifications</string>
     <string name="perm_notif_desc">Sachez immédiatement lorsqu\'un titre est en cours de lecture et contrôlez-le depuis la barre de notifications.</string>
@@ -973,7 +973,7 @@
 
     <string name="feat_discover">Découvrir</string>
     <string name="feat_features">Fonctionnalités</string>
-    <string name="feat_intro">Explorez tout ce qu\'IT Music a à offrir pour votre expérience musicale.</string>
+    <string name="feat_intro">Explorez tout ce qu\'XT Music a à offrir pour votre expérience musicale.</string>
 
     <string name="feat_lyrics_title">Paroles intelligentes</string>
     <string name="feat_lyrics_desc">Profitez de paroles synchronisées mot par mot pour des millions de titres.</string>
@@ -997,7 +997,7 @@
     <string name="welcome_update_status">À jour</string>
     <string name="welcome_update_intro">Garantir que vous disposez des dernières fonctionnalités et améliorations de sécurité.</string>
     <string name="welcome_checking_updates">Recherche de mises à jour…</string>
-    <string name="welcome_up_to_date">IT Music est à jour !</string>
+    <string name="welcome_up_to_date">XT Music est à jour !</string>
     <string name="welcome_update_available">Une nouvelle version est disponible : %s</string>
     <string name="welcome_everything_ready">Tout est désormais à jour</string>
     <string name="commits_title">Commits</string>

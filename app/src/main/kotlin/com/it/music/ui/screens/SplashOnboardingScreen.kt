@@ -153,7 +153,7 @@ fun AnimatedSplashOverlay(
         ) {
           Image(
             painter = painterResource(R.drawable.ic_launcher_nobg),
-            contentDescription = "IT Music",
+            contentDescription = "XT Music",
             colorFilter = ColorFilter.tint(Color.White),
             modifier = Modifier.size(84.dp),
           )
@@ -162,7 +162,7 @@ fun AnimatedSplashOverlay(
         Spacer(Modifier.height(24.dp))
 
         Text(
-          text = "IT Music",
+          text = "XT Music",
           style = MaterialTheme.typography.headlineLarge,
           fontWeight = FontWeight.Bold,
           color = Color.White,
@@ -268,7 +268,7 @@ fun OnboardingScreen(
           )
           Spacer(Modifier.width(8.dp))
           Text(
-            text = "IT Music",
+            text = "XT Music",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = Color.White,
