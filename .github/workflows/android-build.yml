@@ -161,7 +161,7 @@ jobs:
       uses: softprops/action-gh-release@v2
       with:
         tag_name: latest
-        name: IT Music v${{ steps.version.outputs.version_name }}
+        name: XT Music v${{ steps.version.outputs.version_name }}
         prerelease: false
         make_latest: true
         files: app/build/outputs/apk/**/*.apk
@@ -171,7 +171,7 @@ jobs:
       uses: softprops/action-gh-release@v2
       with:
         tag_name: beta
-        name: IT Music Beta v${{ steps.version.outputs.version_name }}
+        name: XT Music Beta v${{ steps.version.outputs.version_name }}
         prerelease: true
         make_latest: false
         files: app/build/outputs/apk/**/*.apk

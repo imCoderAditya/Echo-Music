@@ -25,12 +25,12 @@ if (hasGoogleServicesConfig) {
 }
 
 android {
-  namespace = "com.it.music"
+  namespace = "com.xt.music"
   compileSdk = 37
   ndkVersion = "28.2.13676358"
 
   defaultConfig {
-    applicationId = "com.it.music"
+    applicationId = "com.xt.music"
     minSdk = 26
     targetSdk = 36
     versionCode = 1
@@ -129,16 +129,23 @@ android {
       keyPassword = "android"
     }
     create("release") {
-      val keystoreFile = rootProject.file("keystore.jks")
-      if (keystoreFile.exists()) {
+      val configuredStorePath =
+        System.getenv("STORE_FILE") ?: localProperties.getProperty("STORE_FILE")
+      val keystoreFile =
+        when {
+          !configuredStorePath.isNullOrBlank() && rootProject.file(configuredStorePath).exists() ->
+            rootProject.file(configuredStorePath)
+          rootProject.file("keystore.jks").exists() -> rootProject.file("keystore.jks")
+          file("keystore/release.keystore").exists() -> file("keystore/release.keystore")
+          else -> null
+        }
+      if (keystoreFile != null) {
         storeFile = keystoreFile
-      } else {
-        val localKeystore = file("keystore/release.keystore")
-        if (localKeystore.exists()) storeFile = localKeystore
       }
-      storePassword = System.getenv("STORE_PASSWORD")
-      keyAlias = System.getenv("KEY_ALIAS")
-      keyPassword = System.getenv("KEY_PASSWORD")
+      storePassword =
+        System.getenv("STORE_PASSWORD") ?: localProperties.getProperty("STORE_PASSWORD")
+      keyAlias = System.getenv("KEY_ALIAS") ?: localProperties.getProperty("KEY_ALIAS")
+      keyPassword = System.getenv("KEY_PASSWORD") ?: localProperties.getProperty("KEY_PASSWORD")
     }
     getByName("debug") {
       keyAlias = "androiddebugkey"
@@ -155,9 +162,7 @@ android {
       isCrunchPngs = false
       isDebuggable = false
       signingConfig =
-        if (
-          rootProject.file("keystore.jks").exists() || file("keystore/release.keystore").exists()
-        ) {
+        if (signingConfigs.getByName("release").storeFile?.exists() == true) {
           signingConfigs.getByName("release")
         } else {
           signingConfigs.getByName("debug")

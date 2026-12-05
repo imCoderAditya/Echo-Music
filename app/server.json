@@ -1,5 +1,5 @@
 {
-  "name": "IT Music Sync",
+  "name": "XT Music Sync",
   "region": "VPS",
   "serverUrl": "ws://api.truehdhub.com/ws"
 }

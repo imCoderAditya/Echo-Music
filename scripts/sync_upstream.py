@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Smart upstream sync script for XT Music (com.it.music).
+"""Smart upstream sync script for XT Music (com.xt.music).
 
 Fetches and merges or cherry-picks upstream Echo-Music changes while preserving
-XT Music branding, package structure (com/it/music), launcher icons, and
+XT Music branding, package structure (com/xt/music), launcher icons, and
 WelcomeDialog removal.
 """
 
@@ -41,22 +41,22 @@ PROTECTED_OURS = [
     "app/src/main/res/values/ic_launcher_background.xml",
     "app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
     "app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
-    "app/src/main/kotlin/com/it/music/ui/screens/settings/AboutScreen.kt",
-    "app/src/main/kotlin/com/it/music/ui/screens/SplashOnboardingScreen.kt",
-    "app/src/main/kotlin/com/it/music/ui/component/HeaderOptionDrawer.kt",
-    "app/src/main/kotlin/com/it/music/listentogether/ListenTogetherServers.kt",
-    "app/src/test/kotlin/com/it/music/listentogether/ListenTogetherServersTest.kt",
-    "app/src/main/kotlin/com/it/music/echomusic/component/UpdateAvailableDialog.kt",
-    "app/src/main/kotlin/com/it/music/echomusic/UpdateNotificationHelper.kt",
+    "app/src/main/kotlin/com/xt/music/ui/screens/settings/AboutScreen.kt",
+    "app/src/main/kotlin/com/xt/music/ui/screens/SplashOnboardingScreen.kt",
+    "app/src/main/kotlin/com/xt/music/ui/component/HeaderOptionDrawer.kt",
+    "app/src/main/kotlin/com/xt/music/listentogether/ListenTogetherServers.kt",
+    "app/src/test/kotlin/com/xt/music/listentogether/ListenTogetherServersTest.kt",
+    "app/src/main/kotlin/com/xt/music/echomusic/component/UpdateAvailableDialog.kt",
+    "app/src/main/kotlin/com/xt/music/echomusic/UpdateNotificationHelper.kt",
     ".github/workflows/android-build.yml",
     "README.md",
 ]
 
 PROTECTED_DELETED = [
     "app/src/main/kotlin/com/music/echo/ui/screens/WelcomeDialog.kt",
-    "app/src/main/kotlin/com/it/music/ui/screens/WelcomeDialog.kt",
-    "app/src/main/kotlin/com/it/music/echomusic/commitscreen/commitscreen.kt",
-    "app/src/main/kotlin/com/it/music/echomusic/commitscreen/commiitem.kt",
+    "app/src/main/kotlin/com/xt/music/ui/screens/WelcomeDialog.kt",
+    "app/src/main/kotlin/com/xt/music/echomusic/commitscreen/commitscreen.kt",
+    "app/src/main/kotlin/com/xt/music/echomusic/commitscreen/commiitem.kt",
     "app/src/main/kotlin/com/music/echo/echomusic/commitscreen/commitscreen.kt",
     "app/src/main/kotlin/com/music/echo/echomusic/commitscreen/commiitem.kt",
 ]
@@ -98,8 +98,8 @@ def collect_library_symbols() -> tuple[dict[tuple[str, str], str], dict[str, set
             pkg = m.group(1)
             if "echo.music.iad1tya" not in pkg and "com.music.echo" not in pkg:
                 continue
-            new_pkg = pkg.replace("echo.music.iad1tya", "com.it.music").replace(
-                "com.music.echo", "com.it.music"
+            new_pkg = pkg.replace("echo.music.iad1tya", "com.xt.music").replace(
+                "com.music.echo", "com.xt.music"
             )
             lib_pkgs_by_new.setdefault(new_pkg, set()).add(pkg)
             for dm in decl_re.finditer(text):
@@ -109,7 +109,7 @@ def collect_library_symbols() -> tuple[dict[tuple[str, str], str], dict[str, set
 
 
 def move_new_app_sources() -> int:
-    """Move any newly added Kotlin files from old package folders into com/it/music."""
+    """Move any newly added Kotlin files from old package folders into com/xt/music."""
     moved = 0
     for variant in ["main", "test", "foss", "gms"]:
         kotlin_root = APP_SRC / variant / "kotlin"
@@ -137,7 +137,7 @@ def refactor_app_packages(
     lib_symbols: dict[tuple[str, str], str],
     lib_pkgs_by_new: dict[str, set[str]],
 ) -> int:
-    """Update app package references to com.it.music while preserving library imports."""
+    """Update app package references to com.xt.music while preserving library imports."""
     old_pkg_re = re.compile(r"\b(echo\.music\.iad1tya|com\.music\.echo)\b")
     sym_re = re.compile(r"\b(com\.it\.music(?:\.[a-z0-9_]+)+)\.([A-Za-z_][A-Za-z0-9_]*)\b")
     star_re = re.compile(r"^(import\s+)(com\.it\.music(?:\.[a-z0-9_]+)+)\.\*\s*$", re.M)
@@ -157,7 +157,7 @@ def refactor_app_packages(
         if not path.is_file() or path.suffix not in {".kt", ".java", ".xml", ".proto", ".pro"}:
             continue
         text = path.read_text(encoding="utf-8", errors="ignore")
-        new_text = old_pkg_re.sub("com.it.music", text)
+        new_text = old_pkg_re.sub("com.xt.music", text)
 
         if path.suffix in {".kt", ".java"}:
             new_text = sym_re.sub(
@@ -299,7 +299,7 @@ def apply_itmusic_overrides() -> int:
     if _replace_pairs(
         kt_root / "ui" / "screens" / "NavigationBuilder.kt",
         [
-            ("import com.it.music.echomusic.commitscreen.CommitScreen\n", ""),
+            ("import com.xt.music.echomusic.commitscreen.CommitScreen\n", ""),
             ('  composable("settings/commits") { CommitScreen(navController, scrollBehavior) }\n', ""),
         ],
     ):
@@ -321,7 +321,7 @@ def apply_itmusic_overrides() -> int:
     setting_dialog = kt_root / "ui" / "screens" / "SettingDialoge.kt"
     if setting_dialog.is_file():
         t = setting_dialog.read_text(encoding="utf-8", errors="ignore")
-        cleaned = t.replace("import com.it.music.constants.DismissDesktopReleaseBannerKey\n", "")
+        cleaned = t.replace("import com.xt.music.constants.DismissDesktopReleaseBannerKey\n", "")
         cleaned = cleaned.replace("import echo.music.iad1tya.constants.DismissDesktopReleaseBannerKey\n", "")
         cleaned = re.sub(
             r"\s*val \(dismissDesktopBanner, onDismissDesktopBannerChange\) =\s*rememberPreference\(DismissDesktopReleaseBannerKey, false\)\n",
@@ -427,7 +427,7 @@ def resolve_protected_conflicts() -> list[str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Sync upstream Echo-Music commits/branches into XT Music (com.it.music)."
+        description="Sync upstream Echo-Music commits/branches into XT Music (com.xt.music)."
     )
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--cherry-pick", metavar="COMMIT", help="Upstream commit hash to cherry-pick")
@@ -463,7 +463,7 @@ def main() -> int:
     remaining_conflicts = resolve_protected_conflicts()
 
     print("\n--- XT Music Sync Summary ---")
-    print(f"Moved new source files to com/it/music: {moved}")
+    print(f"Moved new source files to com/xt/music: {moved}")
     print(f"Updated package/import references:      {updated_pkgs} files")
     print(f"Updated XML branding strings:           {updated_xml} files")
     print(f"Applied XT Music overrides:             {applied_overrides} items")

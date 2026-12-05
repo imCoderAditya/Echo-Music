@@ -1,0 +1,19 @@
+package com.xt.music.ui.utils
+
+
+
+import com.xt.music.ui.utils.*
+import echo.music.iad1tya.ui.utils.*
+import androidx.compose.runtime.mutableStateOf
+
+class ItemWrapper<T>(
+  val item: T,
+) {
+  private val _isSelected = mutableStateOf(true)
+
+  var isSelected: Boolean
+    get() = _isSelected.value
+    set(value) {
+      _isSelected.value = value
+    }
+}

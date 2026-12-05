@@ -6,9 +6,9 @@
         android:shortcutId="search"
         android:shortcutShortLabel="@string/search">
         <intent
-            android:action="com.it.music.action.SEARCH"
-            android:targetClass="com.it.music.MainActivity"
-            android:targetPackage="com.it.music" />
+            android:action="com.xt.music.action.SEARCH"
+            android:targetClass="com.xt.music.MainActivity"
+            android:targetPackage="com.xt.music" />
     </shortcut>
     <shortcut
         android:enabled="true"
@@ -16,8 +16,8 @@
         android:shortcutId="library"
         android:shortcutShortLabel="@string/filter_library">
         <intent
-            android:action="com.it.music.action.LIBRARY"
-            android:targetClass="com.it.music.MainActivity"
-            android:targetPackage="com.it.music" />
+            android:action="com.xt.music.action.LIBRARY"
+            android:targetClass="com.xt.music.MainActivity"
+            android:targetPackage="com.xt.music" />
     </shortcut>
 </shortcuts>
