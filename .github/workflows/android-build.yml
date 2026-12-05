@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -97,3 +97,13 @@ jobs:
       with:
         name: IT-Music-Universal-APK
         path: app/build/outputs/apk/**/*.apk
+
+    - name: Publish GitHub Release (Latest APK)
+      if: github.event_name == 'push' && github.ref == 'refs/heads/production'
+      uses: softprops/action-gh-release@v2
+      with:
+        tag_name: latest
+        name: IT Music (Latest Build)
+        prerelease: false
+        make_latest: true
+        files: app/build/outputs/apk/**/*.apk

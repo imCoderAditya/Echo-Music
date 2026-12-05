@@ -1,7 +1,13 @@
 <div align="center">
-  <img src="assets/banner.png" alt="Echo Music Logo"/>
+  <img src="assets/banner.png" alt="IT Music Logo"/>
 
   <p><b>A modern Android music app with ad-free streaming, synced lyrics, offline playback, and an intuitive user experience.</b></p>
+
+  <p>
+    <a href="https://github.com/imCoderAditya/Echo-Music/releases/latest">
+      <img src="https://img.shields.io/badge/Download-IT%20Music%20APK-6C47FF?style=for-the-badge&logo=android&logoColor=white" alt="Download IT Music APK"/>
+    </a>
+  </p>
 </div>
 
 ---
