@@ -71,7 +71,7 @@ def collect_library_symbols() -> tuple[dict[tuple[str, str], str], dict[str, set
         r"(?:public\s+|internal\s+|private\s+|sealed\s+|data\s+|enum\s+|annotation\s+|"
         r"abstract\s+|open\s+|inline\s+|value\s+|suspend\s+|operator\s+|infix\s+|const\s+)*"
         r"(?:class|interface|object|fun|val|var|typealias)\s+"
-        r"(?:<[^\n]+>\s+)?(?:[^\s(]+\.)?([A-Za-z_][A-Za-z0-9_]*)",
+        r"(?:<[^>\n]*(?:<[^>\n]*>[^>\n]*)*>\s+)?(?:[^\s(]+\.)?([A-Za-z_][A-Za-z0-9_]*)",
         re.M,
     )
 
@@ -129,7 +129,14 @@ def refactor_app_packages(
     """Update app package references to com.it.music while preserving library imports."""
     old_pkg_re = re.compile(r"\b(echo\.music\.iad1tya|com\.music\.echo)\b")
     sym_re = re.compile(r"\b(com\.it\.music(?:\.[a-z0-9_]+)+)\.([A-Za-z_][A-Za-z0-9_]*)\b")
+    star_re = re.compile(r"^(import\s+)(com\.it\.music(?:\.[a-z0-9_]+)+)\.\*\s*$", re.M)
     pkg_re = re.compile(r"^package\s+([\w.]+)\s*$", re.M)
+
+    app_pkgs = set()
+    for p in APP_SRC.rglob("*.kt"):
+        pm = pkg_re.search(p.read_text(encoding="utf-8", errors="ignore"))
+        if pm:
+            app_pkgs.add(pm.group(1))
 
     targets = list(APP_SRC.rglob("*"))
     targets.append(ROOT / "app" / "proguard-rules.pro")
@@ -150,6 +157,31 @@ def refactor_app_packages(
                 ),
                 new_text,
             )
+
+            def repl_star(m: re.Match[str]) -> str:
+                prefix, pkg = m.group(1), m.group(2)
+                if pkg not in lib_pkgs_by_new:
+                    return m.group(0)
+                lines = []
+                if pkg in app_pkgs:
+                    lines.append(f"{prefix}{pkg}.*")
+                for old_pkg in sorted(lib_pkgs_by_new[pkg]):
+                    lines.append(f"{prefix}{old_pkg}.*")
+                return "\n".join(lines)
+
+            new_text = star_re.sub(repl_star, new_text)
+
+            # Deduplicate consecutive identical import lines
+            dedup_lines = []
+            seen_imports: set[str] = set()
+            for line in new_text.splitlines():
+                if line.startswith("import "):
+                    if line in seen_imports:
+                        continue
+                    seen_imports.add(line)
+                dedup_lines.append(line)
+            new_text = "\n".join(dedup_lines) + ("\n" if new_text.endswith("\n") else "")
+
             pm = pkg_re.search(new_text)
             if pm and pm.group(1) in lib_pkgs_by_new:
                 for old_pkg in sorted(lib_pkgs_by_new[pm.group(1)]):

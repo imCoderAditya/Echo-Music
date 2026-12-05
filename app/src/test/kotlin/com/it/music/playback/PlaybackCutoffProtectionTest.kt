@@ -1,6 +1,8 @@
 package com.it.music.playback
 
 
+
+import com.it.music.playback.*
 import echo.music.iad1tya.playback.*
 import androidx.media3.common.C
 import echo.music.iad1tya.models.MediaMetadata
@@ -69,6 +71,14 @@ class PlaybackCutoffProtectionTest {
     assertEquals(
       180000L,
       PlaybackCutoffGuard.computeEffectiveDuration(liveMetadata.duration, 180000L),
+    )
+
+    // When the stream is genuinely longer than the catalog entry (metadata says 2:43, the audio is
+    // 3:27), the real stream length is shown instead of the shorter metadata value.
+    val shortMetadata = metadata.copy(duration = 163)
+    assertEquals(
+      207000L,
+      PlaybackCutoffGuard.computeEffectiveDuration(shortMetadata.duration, 207000L),
     )
   }
 }
