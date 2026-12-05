@@ -19,7 +19,7 @@ class NavidromeApiService @Inject constructor() {
   companion object {
     private const val TAG = "NavidromeApi"
     private const val API_VERSION = "1.16.1"
-    private const val CLIENT_ID = "ITMusic"
+    private const val CLIENT_ID = "XTMusic"
   }
 
   private val okHttpClient: OkHttpClient =

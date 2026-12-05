@@ -159,7 +159,7 @@ internal fun WrappedShareCard(
       }
       Spacer(Modifier.height(dims.d(14)))
       Text(
-        "IT MUSIC  ·  ${data.yearLabel.uppercase()} WRAPPED",
+        "XT MUSIC  ·  ${data.yearLabel.uppercase()} WRAPPED",
         style = labelStyle(dims.s(7f), 700),
         color = theme.composeSecondary.copy(alpha = 0.8f),
         modifier = Modifier.fillMaxWidth(),
