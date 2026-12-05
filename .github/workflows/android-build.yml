@@ -173,13 +173,16 @@ jobs:
         files: app/build/outputs/apk/**/*.apk
 
     - name: Upload APK to VPS Backend
-      if: ${{ github.ref == 'refs/heads/main' && secrets.VPS_BASE_URL != '' && secrets.VPS_UPLOAD_API_KEY != '' }}
+      if: ${{ github.ref == 'refs/heads/main' }}
       env:
         VPS_BASE_URL: ${{ secrets.VPS_BASE_URL }}
         VPS_UPLOAD_API_KEY: ${{ secrets.VPS_UPLOAD_API_KEY }}
         VERSION_NAME: ${{ steps.version.outputs.version_name }}
-        IS_PRERELEASE: ${{ github.ref == 'refs/heads/beta' && 'true' || 'false' }}
       run: |
+        if [ -z "$VPS_BASE_URL" ] || [ -z "$VPS_UPLOAD_API_KEY" ]; then
+          echo "VPS secrets not configured, skipping upload."
+          exit 0
+        fi
         APK_FILE=$(find app/build/outputs/apk -name "*.apk" | head -n 1)
         if [ -z "$APK_FILE" ]; then
           echo "No APK found to upload"
@@ -188,6 +191,6 @@ jobs:
         curl -fSL -X POST "${VPS_BASE_URL%/}/api/upload-release" \
           -H "X-API-Key: $VPS_UPLOAD_API_KEY" \
           -F "version=$VERSION_NAME" \
-          -F "prerelease=$IS_PRERELEASE" \
+          -F "prerelease=false" \
           -F "notes=Automated build from GitHub Actions" \
           -F "apk=@$APK_FILE"
