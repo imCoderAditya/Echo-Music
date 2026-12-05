@@ -1,0 +1,272 @@
+#!/usr/bin/env python3
+"""Smart upstream sync script for IT Music (com.it.music).
+
+Fetches and merges or cherry-picks upstream Echo-Music changes while preserving
+IT Music branding, package structure (com/it/music), launcher icons, and
+WelcomeDialog removal.
+"""
+
+from __future__ import annotations
+
+import argparse
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+APP_SRC = ROOT / "app" / "src"
+
+LIB_MODULES = [
+    "core",
+    "lyrics",
+    "playback",
+    "domain",
+    "metadata",
+    "usbaudio",
+    "audio-dsp",
+    "dsp-core",
+    "canvas",
+    "applecanvas",
+    "echomusiccanvas",
+    "artistvideo",
+    "shazamkit",
+    "unison",
+]
+
+PROTECTED_OURS = [
+    "app/build.gradle.kts",
+    "app/src/main/res/values/app_name.xml",
+    "app/src/main/res/values/ic_launcher_background.xml",
+    "app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+    "app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
+    ".github/workflows/android-build.yml",
+    "README.md",
+]
+
+PROTECTED_DELETED = [
+    "app/src/main/kotlin/com/music/echo/ui/screens/WelcomeDialog.kt",
+    "app/src/main/kotlin/com/it/music/ui/screens/WelcomeDialog.kt",
+]
+
+
+def run_git(args: list[str], check: bool = True) -> subprocess.CompletedProcess[str]:
+    """Run a git command inside the repository root."""
+    return subprocess.run(
+        ["git", *args],
+        cwd=ROOT,
+        text=True,
+        capture_output=True,
+        check=check,
+    )
+
+
+def collect_library_symbols() -> tuple[dict[tuple[str, str], str], dict[str, set[str]]]:
+    """Collect top-level symbols and packages defined in non-app library modules."""
+    lib_symbols: dict[tuple[str, str], str] = {}
+    lib_pkgs_by_new: dict[str, set[str]] = {}
+    decl_re = re.compile(
+        r"^(?:@\S+(?:\([^)]*\))?\s+)*"
+        r"(?:public\s+|internal\s+|private\s+|sealed\s+|data\s+|enum\s+|annotation\s+|"
+        r"abstract\s+|open\s+|inline\s+|value\s+|suspend\s+|operator\s+|infix\s+|const\s+)*"
+        r"(?:class|interface|object|fun|val|var|typealias)\s+"
+        r"(?:<[^\n]+>\s+)?(?:[^\s(]+\.)?([A-Za-z_][A-Za-z0-9_]*)",
+        re.M,
+    )
+
+    for mod in LIB_MODULES:
+        src = ROOT / mod / "src"
+        if not src.exists():
+            continue
+        for kt in src.rglob("*.kt"):
+            text = kt.read_text(encoding="utf-8", errors="ignore")
+            m = re.search(r"^package\s+([\w.]+)", text, re.M)
+            if not m:
+                continue
+            pkg = m.group(1)
+            if "echo.music.iad1tya" not in pkg and "com.music.echo" not in pkg:
+                continue
+            new_pkg = pkg.replace("echo.music.iad1tya", "com.it.music").replace(
+                "com.music.echo", "com.it.music"
+            )
+            lib_pkgs_by_new.setdefault(new_pkg, set()).add(pkg)
+            for dm in decl_re.finditer(text):
+                lib_symbols[(new_pkg, dm.group(1))] = pkg
+
+    return lib_symbols, lib_pkgs_by_new
+
+
+def move_new_app_sources() -> int:
+    """Move any newly added Kotlin files from old package folders into com/it/music."""
+    moved = 0
+    for variant in ["main", "test", "foss", "gms"]:
+        kotlin_root = APP_SRC / variant / "kotlin"
+        dest_root = kotlin_root / "com" / "it" / "music"
+        for src_rel in ["com/music/echo", "echo/music/iad1tya"]:
+            src_dir = kotlin_root / src_rel
+            if not src_dir.exists():
+                continue
+            for src_file in list(src_dir.rglob("*")):
+                if not src_file.is_file():
+                    continue
+                rel = src_file.relative_to(src_dir)
+                dst_file = dest_root / rel
+                dst_file.parent.mkdir(parents=True, exist_ok=True)
+                shutil.move(str(src_file), str(dst_file))
+                moved += 1
+            shutil.rmtree(src_dir)
+        for empty_candidate in [kotlin_root / "com" / "music", kotlin_root / "echo"]:
+            if empty_candidate.exists() and not any(empty_candidate.rglob("*")):
+                shutil.rmtree(empty_candidate)
+    return moved
+
+
+def refactor_app_packages(
+    lib_symbols: dict[tuple[str, str], str],
+    lib_pkgs_by_new: dict[str, set[str]],
+) -> int:
+    """Update app package references to com.it.music while preserving library imports."""
+    old_pkg_re = re.compile(r"\b(echo\.music\.iad1tya|com\.music\.echo)\b")
+    sym_re = re.compile(r"\b(com\.it\.music(?:\.[a-z0-9_]+)+)\.([A-Za-z_][A-Za-z0-9_]*)\b")
+    pkg_re = re.compile(r"^package\s+([\w.]+)\s*$", re.M)
+
+    targets = list(APP_SRC.rglob("*"))
+    targets.append(ROOT / "app" / "proguard-rules.pro")
+
+    updated = 0
+    for path in targets:
+        if not path.is_file() or path.suffix not in {".kt", ".java", ".xml", ".proto", ".pro"}:
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        new_text = old_pkg_re.sub("com.it.music", text)
+
+        if path.suffix in {".kt", ".java"}:
+            new_text = sym_re.sub(
+                lambda m: (
+                    f"{lib_symbols[(m.group(1), m.group(2))]}.{m.group(2)}"
+                    if (m.group(1), m.group(2)) in lib_symbols
+                    else m.group(0)
+                ),
+                new_text,
+            )
+            pm = pkg_re.search(new_text)
+            if pm and pm.group(1) in lib_pkgs_by_new:
+                for old_pkg in sorted(lib_pkgs_by_new[pm.group(1)]):
+                    imp = f"import {old_pkg}.*"
+                    if imp not in new_text:
+                        new_text = new_text.replace(pm.group(0), f"{pm.group(0)}\n\n{imp}", 1)
+
+        if new_text != text:
+            path.write_text(new_text, encoding="utf-8")
+            updated += 1
+    return updated
+
+
+def update_xml_branding() -> int:
+    """Replace Echo Music / echomusic in XML <string> values with IT Music."""
+    res_root = APP_SRC / "main" / "res"
+    str_tag_re = re.compile(r'(<string\s+name="[^"]+"[^>]*>)(.*?)(</string>)', re.S)
+    name_re = re.compile(r"(?<!://)(?<!\.)\b(?:Echo\s*Music|echomusic|EchoMusic)\b", re.I)
+
+    changed_files = 0
+    for path in res_root.rglob("*.xml"):
+        if "values" not in path.parent.name:
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore")
+
+        def repl_tag(match: re.Match[str]) -> str:
+            prefix, val, suffix = match.group(1), match.group(2), match.group(3)
+            if any(tok in val for tok in ("http://", "https://", ".app", ".com", "@")):
+                parts = re.split(r"(https?://\S+|\S+\.(?:app|com|org)\S*)", val)
+                new_val = "".join(
+                    part if idx % 2 == 1 else name_re.sub("IT Music", part)
+                    for idx, part in enumerate(parts)
+                )
+            else:
+                new_val = name_re.sub("IT Music", val)
+            return prefix + new_val + suffix
+
+        new_text = str_tag_re.sub(repl_tag, text)
+        if new_text != text:
+            path.write_text(new_text, encoding="utf-8")
+            changed_files += 1
+    return changed_files
+
+
+def resolve_protected_conflicts() -> list[str]:
+    """Keep IT Music customizations on protected files and return remaining conflicts."""
+    status = run_git(["diff", "--name-only", "--diff-filter=U"], check=False)
+    unmerged = [line.strip() for line in status.stdout.splitlines() if line.strip()]
+    remaining: list[str] = []
+
+    for path in unmerged:
+        if path in PROTECTED_OURS:
+            run_git(["checkout", "--ours", path], check=False)
+            run_git(["add", path], check=False)
+        elif path in PROTECTED_DELETED or path.startswith("app/src/main/res/mipmap-"):
+            if path.startswith("app/src/main/res/mipmap-") and "ic_launcher" in path:
+                run_git(["checkout", "--ours", path], check=False)
+                run_git(["add", path], check=False)
+            else:
+                run_git(["rm", "-f", path], check=False)
+        else:
+            remaining.append(path)
+
+    return remaining
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Sync upstream Echo-Music commits/branches into IT Music (com.it.music)."
+    )
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--cherry-pick", metavar="COMMIT", help="Upstream commit hash to cherry-pick")
+    group.add_argument("--merge", metavar="REF", help="Upstream branch/ref to merge (e.g. upstream/main)")
+    parser.add_argument("--no-fetch", action="store_true", help="Skip 'git fetch upstream'")
+    args = parser.parse_args()
+
+    remotes = run_git(["remote"]).stdout.split()
+    if not args.no_fetch:
+        if "upstream" not in remotes:
+            print("Error: 'upstream' remote not found. Add it with:")
+            print("  git remote add upstream <original-echo-music-repo-url>")
+            return 1
+        print("Fetching upstream...")
+        fetch_res = run_git(["fetch", "upstream"], check=False)
+        if fetch_res.returncode != 0:
+            print(fetch_res.stderr)
+            return fetch_res.returncode
+
+    git_cmd = ["cherry-pick", args.cherry_pick] if args.cherry_pick else ["merge", "--no-commit", args.merge]
+    print(f"Running: git {' '.join(git_cmd)}")
+    res = run_git(git_cmd, check=False)
+    if res.stdout:
+        print(res.stdout.strip())
+    if res.stderr:
+        print(res.stderr.strip())
+
+    moved = move_new_app_sources()
+    lib_symbols, lib_pkgs_by_new = collect_library_symbols()
+    updated_pkgs = refactor_app_packages(lib_symbols, lib_pkgs_by_new)
+    updated_xml = update_xml_branding()
+    remaining_conflicts = resolve_protected_conflicts()
+
+    print("\n--- IT Music Sync Summary ---")
+    print(f"Moved new source files to com/it/music: {moved}")
+    print(f"Updated package/import references:      {updated_pkgs} files")
+    print(f"Updated XML branding strings:           {updated_xml} files")
+
+    if remaining_conflicts:
+        print("\nManual conflicts remaining (resolve, then commit):")
+        for c in remaining_conflicts:
+            print(f"  - {c}")
+        return 2
+
+    print("\nNo unresolved conflicts! Review 'git status' and run:")
+    print("  ./gradlew :app:compileUniversalFossDebugKotlin")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
