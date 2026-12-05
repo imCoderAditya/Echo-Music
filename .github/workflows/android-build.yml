@@ -99,7 +99,7 @@ jobs:
         path: app/build/outputs/apk/**/*.apk
 
     - name: Publish GitHub Release (Latest APK)
-      if: github.event_name == 'push' && github.ref == 'refs/heads/production'
+      if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/production')
       uses: softprops/action-gh-release@v2
       with:
         tag_name: latest
