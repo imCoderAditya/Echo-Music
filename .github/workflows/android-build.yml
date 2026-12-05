@@ -2,9 +2,9 @@ name: Android CI
 
 on:
   push:
-    branches: [ "main", "beta" ]
+    branches: [ "main" ]
   pull_request:
-    branches: [ "main", "beta" ]
+    branches: [ "main" ]
   workflow_dispatch:
 
 permissions:
@@ -163,7 +163,7 @@ jobs:
         files: app/build/outputs/apk/**/*.apk
 
     - name: Publish Beta Pre-Release (same version on beta)
-      if: github.event_name == 'push' && github.ref == 'refs/heads/beta'
+      if: github.ref == 'refs/heads/beta'
       uses: softprops/action-gh-release@v2
       with:
         tag_name: beta

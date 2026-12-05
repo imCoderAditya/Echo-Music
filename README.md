@@ -8,6 +8,12 @@
     <a href="https://github.com/imCoderAditya/IT-Music/releases/latest">
       <img src="https://img.shields.io/badge/Download-IT%20Music%20APK-6C47FF?style=for-the-badge&logo=android&logoColor=white" alt="Download IT Music APK"/>
     </a>
+    <a href="https://github.com/imCoderAditya/IT-Music/releases/tag/beta">
+      <img src="https://img.shields.io/badge/Download-Beta%20APK-FF6B35?style=for-the-badge&logo=android&logoColor=white" alt="Download Beta APK"/>
+    </a>
+    <a href="https://github.com/imCoderAditya/IT-Music/actions/workflows/android-build.yml">
+      <img src="https://img.shields.io/badge/Run-Beta%20Build-2EA44F?style=for-the-badge&logo=githubactions&logoColor=white" alt="Trigger Beta Build"/>
+    </a>
   </p>
 </div>
 
