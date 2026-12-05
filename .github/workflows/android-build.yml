@@ -2,9 +2,10 @@ name: Android CI
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "production" ]
   pull_request:
-    branches: [ "main" ]
+    branches: [ "main", "production" ]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -94,5 +95,5 @@ jobs:
     - name: Upload Universal APK
       uses: actions/upload-artifact@v7
       with:
-        name: Echo-Music-Universal-APK
+        name: IT-Music-Universal-APK
         path: app/build/outputs/apk/**/*.apk
