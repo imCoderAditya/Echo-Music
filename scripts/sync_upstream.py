@@ -42,7 +42,10 @@ PROTECTED_OURS = [
     "app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
     "app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
     "app/src/main/kotlin/com/it/music/ui/screens/settings/AboutScreen.kt",
+    "app/src/main/kotlin/com/it/music/ui/screens/SplashOnboardingScreen.kt",
+    "app/src/main/kotlin/com/it/music/ui/component/HeaderOptionDrawer.kt",
     "app/src/main/kotlin/com/it/music/listentogether/ListenTogetherServers.kt",
+    "app/src/test/kotlin/com/it/music/listentogether/ListenTogetherServersTest.kt",
     "app/src/main/kotlin/com/it/music/echomusic/component/UpdateAvailableDialog.kt",
     "app/src/main/kotlin/com/it/music/echomusic/UpdateNotificationHelper.kt",
     ".github/workflows/android-build.yml",
@@ -368,6 +371,33 @@ def apply_itmusic_overrides() -> int:
     ]
     for kt_file in kt_root.rglob("*.kt"):
         if _replace_pairs(kt_file, kt_brand_pairs):
+            changed += 1
+
+    # 7. Keep allowBackup="false" and R8 hardening rules
+    if _replace_pairs(
+        APP_SRC / "main" / "AndroidManifest.xml",
+        [('android:allowBackup="true"', 'android:allowBackup="false"')],
+    ):
+        changed += 1
+
+    proguard_file = ROOT / "app" / "proguard-rules.pro"
+    if proguard_file.is_file():
+        pt = proguard_file.read_text(encoding="utf-8", errors="ignore")
+        if "-repackageclasses 'o'" not in pt:
+            hardening_block = (
+                "\n## Reverse-Engineering & Release Hardening\n"
+                "-repackageclasses 'o'\n"
+                "-allowaccessmodification\n"
+                "-renamesourcefileattribute SourceFile\n\n"
+                "# Strip verbose/debug logs in release builds\n"
+                "-assumenosideeffects class android.util.Log {\n"
+                "    public static boolean isLoggable(java.lang.String, int);\n"
+                "    public static int v(...);\n"
+                "    public static int i(...);\n"
+                "    public static int d(...);\n"
+                "}\n"
+            )
+            proguard_file.write_text(pt.rstrip() + "\n" + hardening_block, encoding="utf-8")
             changed += 1
 
     return changed
