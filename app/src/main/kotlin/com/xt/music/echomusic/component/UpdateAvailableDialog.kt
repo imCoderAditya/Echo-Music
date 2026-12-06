@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -16,6 +17,7 @@ import com.xt.music.R
 import com.xt.music.echomusic.updater.ChangelogSection
 import com.xt.music.ui.utils.parseMarkdownToSections
 import com.xt.music.ui.utils.parseSimpleMarkdown
+import com.xt.music.ui.utils.safeOpenUri
 import racra.compose.smooth_corner_rect_library.AbsoluteSmoothCornerShape
 
 /**
@@ -35,6 +37,7 @@ fun UpdateAvailableDialog(
   onDismiss: () -> Unit,
   onUpdate: () -> Unit,
 ) {
+  val context = LocalContext.current
   val cardShape =
     AbsoluteSmoothCornerShape(
       cornerRadiusTL = 30.dp,
@@ -182,23 +185,36 @@ fun UpdateAvailableDialog(
         Row(
           modifier = Modifier.fillMaxWidth(),
           verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.End,
+          horizontalArrangement = Arrangement.SpaceBetween,
         ) {
           TextButton(
-            onClick = onDismiss,
-            shape = actionShape,
-          ) {
-            Text(text = "Next time")
-          }
-          Spacer(modifier = Modifier.width(8.dp))
-          Button(
             onClick = {
               onDismiss()
-              onUpdate()
+              context.safeOpenUri("https://www.truehdhub.com/music")
             },
             shape = actionShape,
           ) {
-            Text(text = "Update")
+            Text(text = "Website")
+          }
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            TextButton(
+              onClick = onDismiss,
+              shape = actionShape,
+            ) {
+              Text(text = "Next time")
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Button(
+              onClick = {
+                onDismiss()
+                onUpdate()
+              },
+              shape = actionShape,
+            ) {
+              Text(text = "Update")
+            }
           }
         }
       }

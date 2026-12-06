@@ -224,6 +224,7 @@ import com.xt.music.ui.theme.echomusicTheme
 import com.xt.music.ui.theme.extractThemeColor
 import com.xt.music.ui.utils.appBarScrollBehavior
 import com.xt.music.ui.utils.resetHeightOffset
+import com.xt.music.ui.utils.safeOpenUri
 import com.xt.music.utils.SyncUtils
 import echo.music.iad1tya.utils.dataStore
 import echo.music.iad1tya.utils.get
@@ -813,8 +814,12 @@ class MainActivity : ComponentActivity() {
           description = availableUpdateDescription,
           onDismiss = { showUpdateDialog = false },
           onUpdate = {
-            navController.navigate("update") {
-              launchSingleTop = true
+            if (::navController.isInitialized) {
+              navController.navigate("update") {
+                launchSingleTop = true
+              }
+            } else {
+              safeOpenUri("https://www.truehdhub.com/music")
             }
           },
         )
@@ -860,6 +865,7 @@ class MainActivity : ComponentActivity() {
         val bottomInsetDp = WindowInsets.systemBars.asPaddingValues().calculateBottomPadding()
 
         val navController = rememberNavController()
+        this@MainActivity.navController = navController
         val blockedArtists by
           dataStore.data
             .map { it[BlockedArtistsKey] ?: emptySet() }
