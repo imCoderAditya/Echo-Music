@@ -943,11 +943,12 @@ constructor(
 
             lastSyncActionTime = 0L
 
+            val shouldPlayTrack = player.playWhenReady || pendingSyncState?.isPlaying == true
             if (action.queue != null && action.queue.isNotEmpty()) {
               val queueTitle = action.queueTitle
               applyPlaybackState(
                 currentTrack = track,
-                isPlaying = false,
+                isPlaying = shouldPlayTrack,
                 position = 0,
                 queue = action.queue,
                 queueTitle = queueTitle,
@@ -955,7 +956,7 @@ constructor(
             } else {
 
               bufferingTrackId = track.id
-              syncToTrack(track, false, 0)
+              syncToTrack(track, shouldPlayTrack, 0)
             }
           }
         }
@@ -1251,10 +1252,14 @@ constructor(
         } else {
 
           connection.pause()
+          val effectiveIsPlaying =
+            isPlaying ||
+              (pendingSyncState?.currentTrack?.id == currentTrack.id &&
+                pendingSyncState?.isPlaying == true)
           pendingSyncState =
             SyncStatePayload(
               currentTrack = currentTrack,
-              isPlaying = isPlaying,
+              isPlaying = effectiveIsPlaying,
               position = position,
               lastUpdate = System.currentTimeMillis(),
             )
@@ -1357,10 +1362,14 @@ constructor(
 
                 connection.pause()
 
+                val effectiveShouldPlay =
+                  shouldPlay ||
+                    (pendingSyncState?.currentTrack?.id == track.id &&
+                      pendingSyncState?.isPlaying == true)
                 pendingSyncState =
                   SyncStatePayload(
                     currentTrack = track,
-                    isPlaying = shouldPlay,
+                    isPlaying = effectiveShouldPlay,
                     position = position,
                     lastUpdate = System.currentTimeMillis(),
                   )
@@ -1481,6 +1490,9 @@ constructor(
         trackInfo = trackInfo,
         queue = currentQueue,
       )
+      if (playerConnection?.player?.playWhenReady == true) {
+        client.sendPlaybackAction(PlaybackActions.PLAY, position = 0L)
+      }
     }
   }
 
