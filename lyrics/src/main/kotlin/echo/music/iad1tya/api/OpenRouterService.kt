@@ -1,8 +1,10 @@
 package echo.music.iad1tya.api
 
+import java.net.Inet4Address
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.Dns
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -11,11 +13,16 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 object OpenRouterService {
+  private val ipv4FirstDns = Dns { hostname ->
+    Dns.SYSTEM.lookup(hostname).sortedBy { if (it is Inet4Address) 0 else 1 }
+  }
+
   private val client =
     OkHttpClient.Builder()
-      .connectTimeout(30, TimeUnit.SECONDS)
-      .readTimeout(90, TimeUnit.SECONDS)
-      .writeTimeout(30, TimeUnit.SECONDS)
+      .dns(ipv4FirstDns)
+      .connectTimeout(15, TimeUnit.SECONDS)
+      .readTimeout(45, TimeUnit.SECONDS)
+      .writeTimeout(15, TimeUnit.SECONDS)
       .build()
   private val JSON = "application/json; charset=utf-8".toMediaType()
 
@@ -70,9 +77,9 @@ object OpenRouterService {
         }
         if (anthropic) {
           addHeader("anthropic-version", ANTHROPIC_VERSION)
-        } else {
-          addHeader("HTTP-Referer", "https://github.com/EchoMusicApp/Echo-Music")
-          addHeader("X-Title", "echomusic")
+        } else if (url.contains("openrouter.ai", ignoreCase = true)) {
+          addHeader("HTTP-Referer", "http://api.truehdhub.com")
+          addHeader("X-Title", "XT Music")
         }
       }
       .addHeader("Content-Type", "application/json")
@@ -320,6 +327,75 @@ Output MUST be a JSON array with EXACTLY $lineCount strings."""
       return@withContext Result.failure(Exception("Max retries exceeded"))
     }
 
+  private fun extractErrorMessage(responseBody: String, code: Int, message: String): String {
+    val trimmed = responseBody.trim()
+    try {
+      val obj =
+        when {
+          trimmed.startsWith("[") -> JSONArray(trimmed).optJSONObject(0)
+          trimmed.startsWith("{") -> JSONObject(trimmed)
+          else -> null
+        }
+      val msg =
+        obj?.optJSONObject("error")?.optString("message")?.takeIf { it.isNotBlank() }
+          ?: obj?.optString("message")?.takeIf { it.isNotBlank() }
+      if (msg != null) return msg
+    } catch (_: Exception) {}
+    return if (message.isNotBlank()) "HTTP $code: $message" else "HTTP $code"
+  }
+
+  /**
+   * Executes a single chat completion request against an OpenAI-compatible or Anthropic endpoint.
+   */
+  suspend fun chatCompletion(
+    baseUrl: String,
+    apiKey: String,
+    model: String,
+    systemPrompt: String?,
+    userPrompt: String,
+    maxTokens: Int = 2048,
+    temperature: Double? = null,
+  ): Result<String> =
+    withContext(Dispatchers.IO) {
+      val effectiveUrl = baseUrl.ifBlank { "https://openrouter.ai/api/v1/chat/completions" }
+      if (!isUrlSafe(effectiveUrl)) {
+        return@withContext Result.failure(
+          SecurityException("Invalid or restricted endpoint destination"),
+        )
+      }
+      try {
+        val request =
+          buildChatRequest(
+            url = effectiveUrl,
+            apiKey = apiKey,
+            model = model,
+            system = systemPrompt,
+            user = userPrompt,
+            maxTokens = maxTokens,
+            temperature = temperature,
+          )
+        timber.log.Timber.d("OpenRouterService testConnection -> url=$effectiveUrl model=$model")
+        val response = client.newCall(request).execute()
+        val responseBody = response.body?.string() ?: ""
+        timber.log.Timber.d("OpenRouterService testConnection <- code=${response.code} body=${responseBody.take(300)}")
+
+        if (!response.isSuccessful) {
+          val errorMsg = extractErrorMessage(responseBody, response.code, response.message)
+          return@withContext Result.failure(Exception(errorMsg))
+        }
+
+        val text = extractContent(responseBody)
+        if (text.isNullOrBlank()) {
+          Result.failure(Exception("Empty response from AI provider"))
+        } else {
+          Result.success(text)
+        }
+      } catch (e: Exception) {
+        timber.log.Timber.e(e, "OpenRouterService testConnection failed")
+        Result.failure(e)
+      }
+    }
+
   suspend fun testConnection(
     baseUrl: String,
     apiKey: String,
@@ -344,19 +420,13 @@ Output MUST be a JSON array with EXACTLY $lineCount strings."""
             temperature = null,
           )
 
+        timber.log.Timber.d("OpenRouterService testConnection -> url=$effectiveUrl model=$model")
         val response = client.newCall(request).execute()
         val responseBody = response.body?.string() ?: ""
+        timber.log.Timber.d("OpenRouterService testConnection <- code=${response.code} body=${responseBody.take(300)}")
 
         if (!response.isSuccessful) {
-          val errorMsg =
-            try {
-              val json = JSONObject(responseBody)
-              json.optJSONObject("error")?.optString("message")
-                ?: if (json.has("message")) json.getString("message")
-                else "HTTP ${response.code}: ${response.message}"
-            } catch (e: Exception) {
-              "HTTP ${response.code}: ${response.message}"
-            }
+          val errorMsg = extractErrorMessage(responseBody, response.code, response.message)
           Result.failure(Exception(errorMsg))
         } else {
           val reply =
@@ -369,6 +439,7 @@ Output MUST be a JSON array with EXACTLY $lineCount strings."""
           Result.success(reply)
         }
       } catch (e: Exception) {
+        timber.log.Timber.e(e, "OpenRouterService testConnection failed")
         Result.failure(e)
       }
     }

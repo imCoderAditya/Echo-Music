@@ -130,8 +130,8 @@ Output MUST be a JSON array with EXACTLY $lineCount strings."""
             }
           }
           .addHeader("Content-Type", "application/json")
-          .addHeader("HTTP-Referer", "https://github.com/EchoMusicApp/Echo-Music")
-          .addHeader("X-Title", "echomusic")
+          .addHeader("HTTP-Referer", "http://api.truehdhub.com")
+          .addHeader("X-Title", "XT Music")
           .post(jsonBody.toString().toRequestBody(JSON))
           .build()
 

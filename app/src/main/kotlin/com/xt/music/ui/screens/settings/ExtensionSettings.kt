@@ -10,7 +10,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.platform.LocalUriHandler
+// import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -105,7 +105,7 @@ fun ExtensionSettingsScreen(
     )
     Spacer(Modifier.height(16.dp))
 
-    val uriHandler = LocalUriHandler.current
+    // val uriHandler = LocalUriHandler.current
 
     Material3SettingsGroup(
       title = "Playback Priority",
@@ -124,9 +124,10 @@ fun ExtensionSettingsScreen(
             },
             onClick = { onPreferExtensionAudioChange(!preferExtensionAudio) },
           ),
+          /*
           Material3SettingsItem(
             title = { Text("High Quality (320kbps) Music") },
-            description = { Text("Visit 320kbps.echomusic.fun for setup guide") },
+            description = { Text("Setup guide") },
             icon = painterResource(R.drawable.ic_hq),
             trailingContent = {
               Icon(
@@ -136,12 +137,9 @@ fun ExtensionSettingsScreen(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
               )
             },
-            onClick = {
-              try {
-                uriHandler.openUri("https://320kbps.echomusic.fun/")
-              } catch (_: Exception) {}
-            },
+            onClick = {},
           ),
+          */
         ),
     )
 

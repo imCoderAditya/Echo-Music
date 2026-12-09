@@ -30,11 +30,22 @@ fun RefreshAiRecommendationDialog(onDismiss: () -> Unit) {
   LaunchedEffect(Unit) {
     coroutineScope.launch {
       try {
+        var lastLog = "Initializing..."
         AiRecommendationHelper.generateRecommendations(
           context = context,
-          onLog = { log -> withContext(Dispatchers.Main) { generationLog = log } },
+          onLog = { log ->
+            lastLog = log
+            withContext(Dispatchers.Main) { generationLog = log }
+          },
         )
-        withContext(Dispatchers.Main) { onDismiss() }
+        withContext(Dispatchers.Main) {
+          if (lastLog == "Done!") {
+            onDismiss()
+          } else {
+            isGenerating = false
+            errorLog = lastLog
+          }
+        }
       } catch (e: Exception) {
         withContext(Dispatchers.Main) {
           isGenerating = false

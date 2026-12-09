@@ -345,7 +345,7 @@ fun UpdateScreen(navController: NavHostController) {
                     } else {
                       val urlToDownload =
                         currentStatus.apkUrl
-                          ?: "http://api.truehdhub.com/download/${currentStatus.version}/echomusic.apk"
+                          ?: "http://api.truehdhub.com/download/${currentStatus.version}/XT-Music.apk"
 
                       val constraints =
                         Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()

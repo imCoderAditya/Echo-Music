@@ -144,15 +144,10 @@ fun AiSettings(
         listOf("claude-3-5-haiku-latest", "claude-3-5-sonnet-latest", "claude-3-opus-latest"),
       "Gemini" to
         listOf(
+          "gemini-3.8-flash",
+          "gemini-3.6-flash",
+          "gemini-3.5-flash-lite",
           "gemini-2.5-flash-lite",
-          "gemini-2.5-flash",
-          "gemini-2.5-pro",
-          "gemini-2.0-flash",
-          "gemini-1.5-flash",
-          "gemini-3.5-flash",
-          "gemini-3-flash",
-          "gemini-3.1-flash-lite",
-          "gemini-3.1-pro",
         ),
       "Perplexity" to listOf("sonar", "sonar-pro", "sonar-reasoning"),
       "XAi" to listOf("grok-4-1-fast", "grok-vision-beta"),
@@ -729,7 +724,7 @@ fun AiSettings(
                           OpenRouterService.testConnection(
                             baseUrl = targetUrl,
                             apiKey = openRouterApiKey,
-                            model = openRouterModel,
+                            model = openRouterModel.trim().ifBlank { commonModels.firstOrNull() ?: "" },
                           )
                         isTesting = false
                         if (res.isSuccess) {
@@ -762,11 +757,48 @@ fun AiSettings(
         buildList {
           add(
             Material3SettingsItem(
+              isHighlighted = (highlightKey == stringResource(R.string.ai_translation_mode)),
+              icon = painterResource(R.drawable.translate),
+              title = { Text(stringResource(R.string.ai_translation_mode)) },
+              description = {
+                Text(
+                  when (translateMode) {
+                    "Literal" -> stringResource(R.string.ai_translation_literal)
+                    "Transcribed" -> stringResource(R.string.ai_translation_transcribed)
+                    else -> translateMode
+                  },
+                )
+              },
+              onClick = { showTranslateModeDialog = true },
+              trailingContent = {
+                IconButton(onClick = { showTranslateModeHelpDialog = true }) {
+                  Icon(
+                    painterResource(R.drawable.info),
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                  )
+                }
+              },
+            ),
+          )
+          add(
+            Material3SettingsItem(
               isHighlighted = (highlightKey == stringResource(R.string.ai_target_language)),
               icon = painterResource(R.drawable.language),
               title = { Text(stringResource(R.string.ai_target_language)) },
               description = { Text(LanguageCodeToName[translateLanguage] ?: translateLanguage) },
               onClick = { showLanguageDialog = true },
+            ),
+          )
+          add(
+            Material3SettingsItem(
+              icon = painterResource(R.drawable.translate),
+              title = { Text("Auto-Translate Lyrics") },
+              description = { Text("Automatically translate lyrics when playing songs") },
+              trailingContent = {
+                Switch(checked = autoTranslate, onCheckedChange = { autoTranslate = it })
+              },
+              onClick = { autoTranslate = !autoTranslate },
             ),
           )
         },
@@ -794,6 +826,14 @@ fun AiSettings(
           )
           add(
             Material3SettingsItem(
+              icon = painterResource(R.drawable.refresh),
+              title = { Text("Refresh AI Recommendations") },
+              description = { Text("Generate or update your AI recommendations playlist now") },
+              onClick = { showRefreshDialog = true },
+            ),
+          )
+          add(
+            Material3SettingsItem(
               icon = painterResource(R.drawable.tast),
               tintIcon = false,
               iconShape = androidx.compose.foundation.shape.CircleShape,
@@ -806,6 +846,14 @@ fun AiSettings(
                 )
               },
               onClick = { createFromTasteDaily = !createFromTasteDaily },
+            ),
+          )
+          add(
+            Material3SettingsItem(
+              icon = painterResource(R.drawable.playlist_add),
+              title = { Text("Generate from Taste Now") },
+              description = { Text("Create a playlist immediately from your listening taste") },
+              onClick = { showTasteGenerationDialog = true },
             ),
           )
         },

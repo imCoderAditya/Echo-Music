@@ -8,33 +8,25 @@ import android.content.Context
 import com.music.innertube.YouTube
 import com.music.innertube.models.SongItem
 import com.xt.music.ai.weather.toSnapshotString
+import echo.music.iad1tya.api.OpenRouterService
 import echo.music.iad1tya.constants.AiProviderKey
 import echo.music.iad1tya.constants.OpenRouterApiKey
 import echo.music.iad1tya.constants.OpenRouterBaseUrlKey
 import echo.music.iad1tya.constants.OpenRouterModelKey
 import echo.music.iad1tya.db.InternalDatabase
+import echo.music.iad1tya.db.entities.ArtistEntity
 import echo.music.iad1tya.db.entities.PlaylistEntity
 import echo.music.iad1tya.db.entities.PlaylistSongMap
+import echo.music.iad1tya.db.entities.SongArtistMap
 import echo.music.iad1tya.db.entities.SongEntity
 import echo.music.iad1tya.utils.dataStore
 import echo.music.iad1tya.utils.get
-import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
 
 object AiPlaylistGenerator {
-  private val client =
-    OkHttpClient.Builder()
-      .connectTimeout(30, TimeUnit.SECONDS)
-      .readTimeout(90, TimeUnit.SECONDS)
-      .writeTimeout(30, TimeUnit.SECONDS)
-      .build()
 
   suspend fun generatePlaylist(
     context: Context,
@@ -45,6 +37,7 @@ object AiPlaylistGenerator {
   ): String? =
     withContext(Dispatchers.IO) {
       val database = InternalDatabase.newInstance(context)
+      try {
 
       onLog("Connecting to AI Provider...")
 
@@ -104,77 +97,35 @@ object AiPlaylistGenerator {
         append("Desired playlist length: $numberOfSongs")
       }
 
+      if (aiProvider == "DeepL") {
+        onLog("DeepL only supports lyrics translation. Please select an LLM provider in AI Hub.")
+        return@withContext null
+      }
+
+      val apiKey = context.dataStore.get(OpenRouterApiKey, "")
+      val baseUrl =
+        context.dataStore
+          .get(OpenRouterBaseUrlKey, "https://openrouter.ai/api/v1/chat/completions")
+          .ifBlank { "https://openrouter.ai/api/v1/chat/completions" }
+      val model = context.dataStore.get(OpenRouterModelKey, "openrouter/free")
+
+      if (apiKey.isEmpty() && aiProvider != "Custom") {
+        onLog("API Key is missing. Please set it in AI Hub.")
+        return@withContext null
+      }
+
+      val chatResult =
+        OpenRouterService.chatCompletion(
+          baseUrl = baseUrl,
+          apiKey = apiKey,
+          model = model,
+          systemPrompt = systemPrompt,
+          userPrompt = fullUserPrompt,
+        )
       val jsonOutput =
-        if (aiProvider == "Puter") {
-          // Puter logic placeholder
-          onLog("Puter is not implemented yet. Using dummy data.")
-          "{}"
-        } else {
-          val apiKey = context.dataStore.get(OpenRouterApiKey, "")
-          val baseUrl =
-            context.dataStore.get(
-              OpenRouterBaseUrlKey,
-              "https://openrouter.ai/api/v1/chat/completions",
-            )
-          val model = context.dataStore.get(OpenRouterModelKey, "openrouter/free")
-
-          if (apiKey.isEmpty()) {
-            onLog("API Key is missing. Please set it in Settings.")
-            return@withContext null
-          }
-
-          if (!echo.music.iad1tya.api.OpenRouterService.isUrlSafe(baseUrl)) {
-            onLog("Restricted or unsafe AI endpoint destination.")
-            return@withContext null
-          }
-
-          val requestBody =
-            JSONObject()
-              .apply {
-                put("model", model)
-                put(
-                  "messages",
-                  JSONArray().apply {
-                    put(
-                      JSONObject().apply {
-                        put("role", "system")
-                        put("content", systemPrompt)
-                      },
-                    )
-                    put(
-                      JSONObject().apply {
-                        put("role", "user")
-                        put("content", fullUserPrompt)
-                      },
-                    )
-                  },
-                )
-              }
-              .toString()
-              .toRequestBody("application/json".toMediaType())
-
-          val request =
-            Request.Builder()
-              .url(baseUrl)
-              .addHeader("Authorization", "Bearer $apiKey")
-              .post(requestBody)
-              .build()
-
-          try {
-            val response = client.newCall(request).execute()
-            if (!response.isSuccessful) {
-              onLog("AI Request failed: ${response.code}")
-              return@withContext null
-            }
-
-            val responseString = response.body?.string() ?: return@withContext null
-            val responseJson = JSONObject(responseString)
-            val choices = responseJson.optJSONArray("choices") ?: return@withContext null
-            choices.optJSONObject(0)?.optJSONObject("message")?.optString("content") ?: "{}"
-          } catch (e: Exception) {
-            onLog("Network error: ${e.message}")
-            return@withContext null
-          }
+        chatResult.getOrElse { error ->
+          onLog(error.message ?: "AI Request failed")
+          return@withContext null
         }
 
       onLog("Parsing AI response...")
@@ -238,6 +189,11 @@ object AiPlaylistGenerator {
             thumbnailUrl = songItem.thumbnail,
           )
         database.insert(songEntity)
+        songItem.artists.forEachIndexed { artistIdx, artist ->
+          val artistId = artist.id ?: ArtistEntity.generateArtistId()
+          database.insert(ArtistEntity(id = artistId, name = artist.name))
+          database.insert(SongArtistMap(songId = songItem.id, artistId = artistId, position = artistIdx))
+        }
         database.insert(
           PlaylistSongMap(playlistId = playlistId, songId = songItem.id, position = index),
         )
@@ -246,5 +202,8 @@ object AiPlaylistGenerator {
       AiLogger.log(context, "Prompt Playlist", "Generated playlist with AI: $playlistName")
       onLog("Done!")
       return@withContext playlistId
+      } finally {
+        database.close()
+      }
     }
 }

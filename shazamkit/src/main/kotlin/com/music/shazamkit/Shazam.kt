@@ -15,11 +15,14 @@ import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
+import java.net.Inet4Address
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.random.Random
+import okhttp3.Dns
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -65,6 +68,17 @@ object Shazam {
   // HTTP Client Configuration
   private val client by lazy {
     HttpClient(OkHttp) {
+      engine {
+        config {
+          dns(
+            Dns { hostname ->
+              Dns.SYSTEM.lookup(hostname).sortedBy { if (it is Inet4Address) 0 else 1 }
+            },
+          )
+          connectTimeout(15, TimeUnit.SECONDS)
+          readTimeout(30, TimeUnit.SECONDS)
+        }
+      }
       install(ContentNegotiation) {
         json(
           Json {

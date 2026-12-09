@@ -2185,12 +2185,12 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
           "Extensions",
           "settings/extensions",
         ),
-        SearchableSetting(
-          "High Quality (320kbps) Music",
-          "Visit 320kbps.echomusic.fun for setup guide",
-          "Extensions",
-          "settings/extensions",
-        ),
+//        SearchableSetting(
+//          "High Quality (320kbps) Music",
+//          "Setup guide",
+//          "Extensions",
+//          "settings/extensions",
+//        ),
         SearchableSetting(
           "Add Custom Server",
           "Add a custom extension server",
@@ -2521,12 +2521,12 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
           "Extensions",
           "settings/extensions",
         ),
-        SearchableSetting(
-          "High Quality (320kbps) Music",
-          "Setup guide for 320kbps high quality extension playback",
-          "Extensions",
-          "settings/extensions",
-        ),
+//        SearchableSetting(
+//          "High Quality (320kbps) Music",
+//          "Setup guide for 320kbps high quality extension playback",
+//          "Extensions",
+//          "settings/extensions",
+//        ),
         SearchableSetting(
           "Add Custom Server",
           "Configure a custom addon host repository",
