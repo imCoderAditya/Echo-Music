@@ -9,7 +9,7 @@ the agent full context without re-scanning the whole codebase every session.
 > **IT Music Branding, Sync & Security rule:**
 > - **App Name & Package**: This app is **IT Music** with `:app` `applicationId`, `namespace`, and Kotlin source root `com.xt.music` (`app/src/{main,test,foss,gms}/kotlin/com/xt/music/...`). Never revert `:app` strings or packages to `Echo Music`, `com.music.echo`, or `echo.music.iad1tya` (keep cross-module imports to library modules `:core`, `:lyrics`, `:playback`, `:canvas`, `:metadata`, `:unison` intact).
 > - **Launcher Icon & Welcome Dialog**: Keep the single **IT Music** launcher icon (`ic_launcher*`, `tv_banner`) without re-adding removed alternative launcher icons, and keep `WelcomeDialog` removed.
-> - **Git & Upstream Sync**: `origin` is the private repo `imCoderAditya/IT-Music` (`main` branch) and `upstream` is `imCoderAditya/Echo-Music`. When merging/cherry-picking upstream updates, run `python3 scripts/sync_upstream.py` and verify with `./gradlew :app:compileUniversalFossDebugKotlin`.
+> - **Git & Upstream Sync**: `origin` is the private repo `imCoderAditya/Xt-music` (`main` branch) and `upstream` is `imCoderAditya/Echo-Music`. When merging/cherry-picking upstream updates, run `python3 scripts/sync_upstream.py` and verify with `./gradlew :app:compileUniversalFossDebugKotlin`.
 > - **Secrets & Artifacts**: Never commit `*.jks` or `*.apk` files. Signed release builds use encrypted GitHub Secrets (`KEYSTORE_BASE64`, `KEY_ALIAS`, `KEY_PASSWORD`, `STORE_PASSWORD`).
 
 > **Maintenance rule:** whenever you add or change a feature, structure,
