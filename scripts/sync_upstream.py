@@ -42,12 +42,24 @@ PROTECTED_OURS = [
     "app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
     "app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
     "app/src/main/kotlin/com/xt/music/ui/screens/settings/AboutScreen.kt",
+    "app/src/main/kotlin/com/xt/music/ui/screens/settings/AiSettings.kt",
+    "app/src/main/kotlin/com/xt/music/ui/screens/settings/ExtensionSettings.kt",
     "app/src/main/kotlin/com/xt/music/ui/screens/SplashOnboardingScreen.kt",
     "app/src/main/kotlin/com/xt/music/ui/component/HeaderOptionDrawer.kt",
+    "app/src/main/kotlin/com/xt/music/ui/component/RefreshAiRecommendationDialog.kt",
+    "app/src/main/kotlin/com/xt/music/ai/AiPlaylistGenerator.kt",
+    "app/src/main/kotlin/com/xt/music/ai/AiPlaylistModifier.kt",
+    "app/src/main/kotlin/com/xt/music/ai/AiRecommendationHelper.kt",
+    "app/src/main/kotlin/com/xt/music/recognition/MusicRecognitionService.kt",
     "app/src/main/kotlin/com/xt/music/listentogether/ListenTogetherServers.kt",
     "app/src/test/kotlin/com/xt/music/listentogether/ListenTogetherServersTest.kt",
     "app/src/main/kotlin/com/xt/music/echomusic/component/UpdateAvailableDialog.kt",
     "app/src/main/kotlin/com/xt/music/echomusic/UpdateNotificationHelper.kt",
+    "app/src/main/kotlin/com/xt/music/echomusic/updater/echomusicupdater.kt",
+    "lyrics/src/main/kotlin/echo/music/iad1tya/api/OpenRouterService.kt",
+    "lyrics/src/main/kotlin/echo/music/iad1tya/api/OpenRouterStreamingService.kt",
+    "echomusiccanvas/src/main/kotlin/com/music/echo/echomusiccanvas/EchoMusicCanvasProvider.kt",
+    "shazamkit/src/main/kotlin/com/music/shazamkit/Shazam.kt",
     ".github/workflows/android-build.yml",
     "README.md",
 ]
@@ -113,7 +125,7 @@ def move_new_app_sources() -> int:
     moved = 0
     for variant in ["main", "test", "foss", "gms"]:
         kotlin_root = APP_SRC / variant / "kotlin"
-        dest_root = kotlin_root / "com" / "it" / "music"
+        dest_root = kotlin_root / "com" / "xt" / "music"
         for src_rel in ["com/music/echo", "echo/music/iad1tya"]:
             src_dir = kotlin_root / src_rel
             if not src_dir.exists():
@@ -139,8 +151,8 @@ def refactor_app_packages(
 ) -> int:
     """Update app package references to com.xt.music while preserving library imports."""
     old_pkg_re = re.compile(r"\b(echo\.music\.iad1tya|com\.music\.echo)\b")
-    sym_re = re.compile(r"\b(com\.it\.music(?:\.[a-z0-9_]+)+)\.([A-Za-z_][A-Za-z0-9_]*)\b")
-    star_re = re.compile(r"^(import\s+)(com\.it\.music(?:\.[a-z0-9_]+)+)\.\*\s*$", re.M)
+    sym_re = re.compile(r"\b(com\.xt\.music(?:\.[a-z0-9_]+)+)\.([A-Za-z_][A-Za-z0-9_]*)\b")
+    star_re = re.compile(r"^(import\s+)(com\.xt\.music(?:\.[a-z0-9_]+)+)\.\*\s*$", re.M)
     pkg_re = re.compile(r"^package\s+([\w.]+)\s*$", re.M)
 
     app_pkgs = set()
@@ -253,7 +265,7 @@ def _replace_pairs(path: pathlib.Path, pairs: list[tuple[str, str]]) -> bool:
 
 def apply_itmusic_overrides() -> int:
     """Re-apply XT Music UI branding, server URLs, and hidden/removed sections after upstream sync."""
-    kt_root = APP_SRC / "main" / "kotlin" / "com" / "it" / "music"
+    kt_root = APP_SRC / "main" / "kotlin" / "com" / "xt" / "music"
     changed = 0
 
     # 1. Remove CommitScreen directory if upstream re-created it
@@ -373,6 +385,105 @@ def apply_itmusic_overrides() -> int:
         if _replace_pairs(kt_file, kt_brand_pairs):
             changed += 1
 
+    # 6b. Keep all outgoing share links, canvas URL, updater APK, and AI headers on XT Music / api.truehdhub.com
+    for mod_dir in [APP_SRC, ROOT / "core" / "src", ROOT / "innertube" / "src"]:
+        if not mod_dir.exists():
+            continue
+        for kt_file in mod_dir.rglob("*.kt"):
+            if _replace_pairs(kt_file, [("https://share.echomusic.fun", "http://api.truehdhub.com")]):
+                changed += 1
+
+    if _replace_pairs(
+        ROOT / "echomusiccanvas" / "src" / "main" / "kotlin" / "com" / "music" / "echo" / "echomusiccanvas" / "EchoMusicCanvasProvider.kt",
+        [("https://canvas.echomusic.fun/canvas.json", "http://api.truehdhub.com/canvas.json")],
+    ):
+        changed += 1
+
+    if _replace_pairs(
+        kt_root / "echomusic" / "updater" / "echomusicupdater.kt",
+        [("/echomusic.apk", "/XT-Music.apk")],
+    ):
+        changed += 1
+
+    for api_rel in [
+        ROOT / "lyrics" / "src" / "main" / "kotlin" / "echo" / "music" / "iad1tya" / "api" / "OpenRouterService.kt",
+        ROOT / "lyrics" / "src" / "main" / "kotlin" / "echo" / "music" / "iad1tya" / "api" / "OpenRouterStreamingService.kt",
+    ]:
+        if _replace_pairs(
+            api_rel,
+            [
+                ("https://github.com/EchoMusicApp/Echo-Music", "http://api.truehdhub.com"),
+                ('"X-Title", "echomusic"', '"X-Title", "XT Music"'),
+            ],
+        ):
+            changed += 1
+
+    # 6c. Keep 320kbps.echomusic.fun option commented out in ExtensionSettings & SearchableSettings
+    ext_settings = kt_root / "ui" / "screens" / "settings" / "ExtensionSettings.kt"
+    if ext_settings.is_file():
+        et = ext_settings.read_text(encoding="utf-8", errors="ignore")
+        if "320kbps.echomusic.fun" in et:
+            cleaned_et = re.sub(
+                r'\s*Material3SettingsItem\(\s*title\s*=\s*\{\s*Text\("High Quality \(320kbps\) Music"\)\s*\},[\s\S]*?uriHandler\.openUri\("https://320kbps\.echomusic\.fun/"\)[\s\S]*?\},\s*\),',
+                "",
+                et,
+            )
+            if cleaned_et != et:
+                ext_settings.write_text(cleaned_et, encoding="utf-8")
+                changed += 1
+
+    if searchable.is_file():
+        st = searchable.read_text(encoding="utf-8", errors="ignore")
+        cleaned_st = re.sub(
+            r'\s*SearchableSetting\(\s*"High Quality \(320kbps\) Music",[\s\S]*?"settings/extensions",\s*\),',
+            "",
+            st,
+        )
+        if cleaned_st != st:
+            searchable.write_text(cleaned_st, encoding="utf-8")
+            changed += 1
+
+    # 6d. Keep api.truehdhub.com deep-link filter & 0.5f TopAppBar opacity
+    manifest_file = APP_SRC / "main" / "AndroidManifest.xml"
+    if manifest_file.is_file():
+        mt = manifest_file.read_text(encoding="utf-8", errors="ignore")
+        if 'android:host="api.truehdhub.com"' not in mt and 'android:host="share.echomusic.fun"' in mt:
+            new_mt = mt.replace(
+                '<!-- Echo Music Share Links -->',
+                '<!-- XT Music Share Links -->\n'
+                '            <intent-filter android:autoVerify="true">\n'
+                '                <action android:name="android.intent.action.VIEW" />\n'
+                '                <category android:name="android.intent.category.DEFAULT" />\n'
+                '                <category android:name="android.intent.category.BROWSABLE" />\n'
+                '                <data android:scheme="http" />\n'
+                '                <data android:scheme="https" />\n'
+                '                <data android:host="api.truehdhub.com" />\n'
+                '                <data android:pathPrefix="/watch" />\n'
+                '                <data android:pathPrefix="/playlist" />\n'
+                '                <data android:pathPrefix="/channel" />\n'
+                '            </intent-filter>\n\n'
+                '            <!-- Legacy Share Links -->',
+            )
+            if new_mt != mt:
+                manifest_file.write_text(new_mt, encoding="utf-8")
+                changed += 1
+
+    main_activity = kt_root / "MainActivity.kt"
+    if _replace_pairs(
+        main_activity,
+        [
+            (
+                'uri.host == "youtu.be" || uri.host == "share.echomusic.fun" ->',
+                'uri.host == "youtu.be" || uri.host == "share.echomusic.fun" || uri.host == "api.truehdhub.com" ->',
+            ),
+            (
+                "containerColor = MaterialTheme.colorScheme.surface,\n                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,",
+                "containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),\n                        scrolledContainerColor =\n                          MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.5f),",
+            ),
+        ],
+    ):
+        changed += 1
+
     # 7. Keep allowBackup="false" and R8 hardening rules
     if _replace_pairs(
         APP_SRC / "main" / "AndroidManifest.xml",
@@ -432,17 +543,23 @@ def main() -> int:
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--cherry-pick", metavar="COMMIT", help="Upstream commit hash to cherry-pick")
     group.add_argument("--merge", metavar="REF", help="Upstream branch/ref to merge (e.g. upstream/main)")
-    parser.add_argument("--no-fetch", action="store_true", help="Skip 'git fetch upstream'")
+    parser.add_argument(
+        "--remote",
+        default="echo-upstream",
+        help="Git remote name to fetch from (default: echo-upstream, fallback: upstream)",
+    )
+    parser.add_argument("--no-fetch", action="store_true", help="Skip 'git fetch'")
     args = parser.parse_args()
 
     remotes = run_git(["remote"]).stdout.split()
+    fetch_remote = args.remote if args.remote in remotes else "upstream"
     if not args.no_fetch:
-        if "upstream" not in remotes:
-            print("Error: 'upstream' remote not found. Add it with:")
-            print("  git remote add upstream <original-echo-music-repo-url>")
+        if fetch_remote not in remotes:
+            print(f"Error: '{fetch_remote}' remote not found. Add it with:")
+            print("  git remote add echo-upstream https://github.com/EchoMusicApp/Echo-Music.git")
             return 1
-        print("Fetching upstream...")
-        fetch_res = run_git(["fetch", "upstream"], check=False)
+        print(f"Fetching {fetch_remote}...")
+        fetch_res = run_git(["fetch", fetch_remote], check=False)
         if fetch_res.returncode != 0:
             print(fetch_res.stderr)
             return fetch_res.returncode
