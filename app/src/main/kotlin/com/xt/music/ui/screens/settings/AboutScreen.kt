@@ -12,7 +12,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -35,7 +34,6 @@ fun AboutScreen(
   onBack: (() -> Unit)? = null,
   highlightKey: String? = null,
 ) {
-  val uriHandler = LocalUriHandler.current
   Scaffold(
     modifier = Modifier.fillMaxSize(),
     containerColor = MaterialTheme.colorScheme.surface,
@@ -109,16 +107,6 @@ fun AboutScreen(
                 title = { Text("App Version") },
                 description = {
                   Text("v${BuildConfig.VERSION_NAME} (${BuildConfig.ARCHITECTURE.uppercase()})")
-                },
-              ),
-              Material3SettingsItem(
-                icon = painterResource(R.drawable.info),
-                title = { Text("Source Code & License (GPL-3.0)") },
-                description = { Text("Forked from Echo Music • View on GitHub") },
-                onClick = {
-                  try {
-                    uriHandler.openUri("https://github.com/imCoderAditya/Echo-Music/tree/beta")
-                  } catch (_: Exception) {}
                 },
               ),
             ),
