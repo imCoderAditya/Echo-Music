@@ -356,7 +356,7 @@ fun AlbumMenu(
                     type = "text/plain"
                     putExtra(
                       Intent.EXTRA_TEXT,
-                      "http://api.truehdhub.com/playlist?list=${album.album.playlistId}",
+                      "https://api.truehdhub.com/playlist?list=${album.album.playlistId}",
                     )
                   }
                 context.startActivity(Intent.createChooser(intent, null))

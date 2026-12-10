@@ -162,7 +162,7 @@ fun LocalPlaylistMenu(
         onClick = {
           val shareText =
             if (isYouTubePlaylist) {
-              "http://api.truehdhub.com/playlist?list=${playlist.playlist.browseId}"
+              "https://api.truehdhub.com/playlist?list=${playlist.playlist.browseId}"
             } else {
               songs.joinToString("\n") { it.song.song.title }
             }

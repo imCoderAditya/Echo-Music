@@ -51,7 +51,7 @@ data class SongItem(
     get() = musicVideoType == MUSIC_VIDEO_TYPE_PODCAST_EPISODE
 
   override val shareLink: String
-    get() = "http://api.truehdhub.com/watch?v=$id"
+    get() = "https://api.truehdhub.com/watch?v=$id"
 }
 
 data class AlbumItem(
@@ -66,7 +66,7 @@ data class AlbumItem(
   val description: String? = null,
 ) : YTItem() {
   override val shareLink: String
-    get() = "http://api.truehdhub.com/playlist?list=$playlistId"
+    get() = "https://api.truehdhub.com/playlist?list=$playlistId"
 }
 
 data class PlaylistItem(
@@ -86,7 +86,7 @@ data class PlaylistItem(
     get() = false
 
   override val shareLink: String
-    get() = "http://api.truehdhub.com/playlist?list=$id"
+    get() = "https://api.truehdhub.com/playlist?list=$id"
 }
 
 data class ArtistItem(
@@ -102,7 +102,7 @@ data class ArtistItem(
     get() = false
 
   override val shareLink: String
-    get() = "http://api.truehdhub.com/channel/$id"
+    get() = "https://api.truehdhub.com/channel/$id"
 }
 
 fun <T : YTItem> List<T>.filterExplicit(enabled: Boolean = true) =

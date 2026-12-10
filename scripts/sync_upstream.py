@@ -390,7 +390,7 @@ def apply_itmusic_overrides() -> int:
         if not mod_dir.exists():
             continue
         for kt_file in mod_dir.rglob("*.kt"):
-            if _replace_pairs(kt_file, [("https://share.echomusic.fun", "http://api.truehdhub.com")]):
+            if _replace_pairs(kt_file, [("https://share.echomusic.fun", "https://api.truehdhub.com")]):
                 changed += 1
 
     if _replace_pairs(

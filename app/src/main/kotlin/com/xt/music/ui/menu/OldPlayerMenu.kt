@@ -361,7 +361,7 @@ fun OldPlayerMenu(
                     type = "text/plain"
                     putExtra(
                       android.content.Intent.EXTRA_TEXT,
-                      "http://api.truehdhub.com/watch?v=${mediaMetadata.id}",
+                      "https://api.truehdhub.com/watch?v=${mediaMetadata.id}",
                     )
                   }
                 context.startActivity(android.content.Intent.createChooser(intent, null))

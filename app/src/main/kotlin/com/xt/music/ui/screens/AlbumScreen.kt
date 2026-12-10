@@ -830,7 +830,7 @@ fun AlbumScreen(
                     type = "text/plain"
                     putExtra(
                       android.content.Intent.EXTRA_TEXT,
-                      "http://api.truehdhub.com/playlist?list=${albumWithSongs.album.playlistId}",
+                      "https://api.truehdhub.com/playlist?list=${albumWithSongs.album.playlistId}",
                     )
                   }
                 context.startActivity(android.content.Intent.createChooser(intent, null))

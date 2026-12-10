@@ -1138,7 +1138,7 @@ fun Lyrics(
                   Intent().apply {
                     action = Intent.ACTION_SEND
                     type = "text/plain"
-                    val songLink = "http://api.truehdhub.com/watch?v=${mediaMetadata?.id}"
+                    val songLink = "https://api.truehdhub.com/watch?v=${mediaMetadata?.id}"
                     putExtra(
                       Intent.EXTRA_TEXT,
                       "\"$lyricsText\"\n\n$songTitle - $artists\n$songLink",

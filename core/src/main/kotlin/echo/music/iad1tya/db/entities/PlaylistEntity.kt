@@ -39,7 +39,7 @@ data class PlaylistEntity(
 
   val shareLink: String?
     get() {
-      return if (browseId != null) "http://api.truehdhub.com/playlist?list=$browseId" else null
+      return if (browseId != null) "https://api.truehdhub.com/playlist?list=$browseId" else null
     }
 
   fun localToggleLike() =
